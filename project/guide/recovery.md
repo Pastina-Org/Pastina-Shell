@@ -4,7 +4,7 @@
 
 Normal startup checks for newer stable engine releases. It can download hundreds of megabytes. A newer release replaces the active engine tree and can displace local edits. Back up edits separately. Pastina keeps the preceding engine for recovery, but this does not undo data migrations.
 
-{{dock}} {{reveal}} Tap the sliders icon, check Skip updates on startup, confirm the warning and tap Apply. Skipping can leave known security bugs unfixed. Uncheck and apply to resume normal checks. Skip this update check on the startup screen is temporary. Restart and rebuild from Developer tools skip the check once. There is no need to run git pull or a Termux launcher. The Android shell itself is updated by installing a compatible signed APK.
+{{dock}} {{reveal}} Tap the sliders icon, check Skip updates on startup, confirm the warning and tap Apply. Skipping can leave known security bugs unfixed. Uncheck and apply to resume normal checks. Skip this update check on the startup screen applies once. Tap within the three-second countdown. If skipping is already enabled, Check for updates this time does the reverse. Restart and rebuild from Developer tools skip the check once. There is no need to run git pull or a Termux launcher. The Android shell itself is updated by installing a compatible signed APK.
 
 ## Backups and recovery ZIP
 
@@ -17,3 +17,21 @@ Export recovery ZIP is a separate option. The recovery export stops the server a
 ## Troubleshoot a failed startup
 
 Check Developer tools → Logs → Live server log, Build log or Update log according to the failing step. If offline, retry without updating. For a failed edit, correct the source and rebuild. Record the exact action, Android version, Pastina build, engine version and a short redacted error. Remove secrets, private text and file paths before sharing. Distinguish Android host problems from engine problems before filing an issue.
+
+## First launch and migration
+
+For a regular Marinara backup, choose Start with a fresh Marinara Engine and restore inside Marinara. An encrypted pre-Bash export also belongs in Marinara's importer. Choose that ZIP directly and let Pastina decrypt it. Standard restores can omit saved provider credentials, so check your connections afterwards.
+
+Use Import a full Marinara ZIP → Continue with ZIP for project source edits or large installations where regular restore times out. On the recovery screen, start with Restore from ZIP. Choose only trusted projects because their code runs locally.
+
+- Pastina Native Backup opens the picker for a full project export. Create one while running via Developer tools → Backups → Export full Marinara ZIP. Finish calls and transfers first. Save drafts before the restart.
+- Termux ZIP offers a downloadable script and copyable commands. Stop Marinara first. Grant storage access, install zip and run the commands in order in the same session. They expect Marinara-Engine under the Termux home folder and copy the ZIP to Downloads/marinara-repo/marinara-repo.zip. Keep this unencrypted copy private.
+- PC ZIP accepts the entire Marinara project folder compressed on the computer. Include the active data folder. Transfer by USB or use trusted private storage.
+
+## Passwords and compatibility
+
+When exporting from Pastina, reveal and copy the generated password or save its text file separately before leaving the screen. For an encrypted import, paste the matching password or tap Use password file and choose a single-line text file. If rejected, check that the password belongs to this export. No external unzip app is required.
+
+Compare the archive with the engine bundled in the APK. Matching versions can restore the client, server and shared source. Older archives with recognized data can restore data only. A newer archive needs an APK bundling a compatible release. Mixed package versions or multiple data folders can prevent import. Read the confirmation before replacing current data. A source-only restore can keep existing data.
+
+The first launch after import skips the update check once. Your normal startup preference applies afterwards. Keep a separate copy of source edits or choose Skip updates on startup before the next launch. For a failed start, save recovery exports first. Retry without updating starts the installed version. Retry normally follows the usual startup path.
