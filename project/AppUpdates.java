@@ -101,6 +101,7 @@ final class AppUpdates {
         }finally{connection.disconnect();}
     }
     void checkBeforeStart(Runnable proceed){
+        host.status("Checking for Pastina updates…");
         check(release->{
             if(release==null){proceed.run();return;}
             boolean automatic=host.getSharedPreferences("app",0).getBoolean("autoDownloadPastina",false);
