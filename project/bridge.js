@@ -68,13 +68,21 @@
  window.__pastinaDisable=async chat=>{
   let success=false;
   try{
-   const client=await engineExport('app-dialogs',item=>typeof item?.streamEvents==='function'&&typeof item?.patch==='function');
-   const updated=await client.patch('/chats/'+chat+'/metadata',{autonomousMessages:false});
+   const response=await fetch(origin+'/api/chats/'+encodeURIComponent(chat)+'/metadata',{
+    method:'PATCH',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({autonomousMessages:false}),
+    redirect:'error'
+   });
+   if(!response.ok)throw new Error('Chat settings returned HTTP '+response.status);
+   const updated=await response.json();
    const meta=typeof updated.metadata==='string'?JSON.parse(updated.metadata):updated.metadata;
    success=meta?.autonomousMessages===false;
-   window.__pastinaRefresh();
-  }catch{}
+  }catch(error){
+   console.warn('[Pastina] Could not disable autonomous messages:',error);
+  }
   api.autonomousResult(key,chat,success);
+  if(success)window.__pastinaRefresh();
  };
  async function engineExport(prefix,match){
   const urls=[...document.querySelectorAll('link[rel="modulepreload"]')].map(link=>link.href);
