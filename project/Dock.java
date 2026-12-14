@@ -208,9 +208,15 @@ final class Dock extends FrameLayout {
                 .setOnCancelListener(d->skip.setChecked(false)).show();
         });
         box.addView(skip);
+        CheckBox installer=new CheckBox(themed);
+        installer.setText("Allow Pastina to download and open APK updates");
+        installer.setChecked(app.getBoolean("inAppUpdates",false));
+        box.addView(installer);
         CheckBox autoApk=new CheckBox(themed);
         autoApk.setText("Automatically download Pastina APK updates");
         autoApk.setChecked(app.getBoolean("autoDownloadPastina",false));
+        autoApk.setEnabled(installer.isChecked());
+        installer.setOnCheckedChangeListener((v,on)->{autoApk.setEnabled(on);if(!on)autoApk.setChecked(false);});
         box.addView(autoApk);
         TextView appUpdateHint=new TextView(themed);
         appUpdateHint.setText("Android still asks before installing. Downloaded updates are checked against their release checksum and the installed signing key.");
@@ -226,7 +232,7 @@ final class Dock extends FrameLayout {
           .setNegativeButton("Cancel",null).setOnDismissListener(d->schedule()).show();
         settingsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
               if(chosen[0]==0){hex.requestFocus();return;}
-              app.edit().putBoolean("skip",skip.isChecked()).putBoolean("autoDownloadPastina",autoApk.isChecked()).apply();
+              app.edit().putBoolean("skip",skip.isChecked()).putBoolean("inAppUpdates",installer.isChecked()).putBoolean("autoDownloadPastina",installer.isChecked()&&autoApk.isChecked()).apply();
               prefs.edit().putInt("color",chosen[0]).putInt("edge",options.getCheckedRadioButtonId()-100).putBoolean("auto",hide.isChecked()).putBoolean("grip",tab.isChecked()).apply();load();
               settingsDialog.dismiss();
           });
