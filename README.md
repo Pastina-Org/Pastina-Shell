@@ -64,7 +64,7 @@ Only import projects you trust. Matching releases restore client, server and sha
 
 ## Updates and developer tools
 
-Pastina checks for stable Marinara releases on normal startup. Tap **Skip this update check** during the countdown to keep the installed version once. Imports skip the first check. Updates can replace source edits. Save a copy before updating, or use **Dock settings → Skip updates on startup** while working. Update the Android app itself through GitHub Releases.
+Pastina checks for stable Marinara releases on normal startup. Tap **Skip this update check** during the countdown to keep the installed version once. Imports skip the first check. Updates can replace source edits. Save a copy before updating, or use **Dock settings → Skip updates on startup** while working. Pastina checks GitHub Releases when it opens and offers newer signed APKs. Optional automatic downloads are available in dock settings. Android still asks you to approve installation. Hidden Pastina developer tools can switch between stable and signed development builds.
 
 - **Restart Marinara** restarts the server and reloads the interface.
 - **Build and restart → Restart With Rebuild** applies server and shared source edits.
