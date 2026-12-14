@@ -43,7 +43,7 @@ public class MessageActions extends BroadcastReceiver {
         builder.addAction(new Notification.Action.Builder(null,"Mute",button("mute",id,false)).build());
         ReplyAlerts.Reply event=alerts.latest.get(tag);
         if(event!=null&&event.conversation)
-            builder.addAction(new Notification.Action.Builder(null,"Disable autonomous",button("disable",id,false)).build());
+            builder.addAction(new Notification.Action.Builder(null,"Block",button("disable",id,false)).build());
         builder.addAction(new Notification.Action.Builder(null,"Reply",button("reply",id,true))
             .addRemoteInput(new RemoteInput.Builder("response").setLabel("Reply").build())
             .setAllowGeneratedReplies(false).build());
