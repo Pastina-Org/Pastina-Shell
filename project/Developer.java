@@ -38,7 +38,10 @@ final class Developer {
         items.put("Backups  ›",this::backups);
         items.put("Build and restart  ›",this::builds);
         items.put("Copy device information",()->ShellMenu.report(host));
-        if(ShellMenu.unlocked)items.put("Pastina diagnostics  ›",this::diagnostics);
+        if(ShellMenu.unlocked){
+            items.put("Pastina diagnostics  ›",this::diagnostics);
+            items.put("Pastina build channel  ·  "+("dev".equals(host.appUpdates.channel())?"Dev":"Stable"),host.appUpdates::chooseChannel);
+        }
         menu("Developer tools",items,false);
     }
     void backups(){
