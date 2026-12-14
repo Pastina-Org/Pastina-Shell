@@ -7,8 +7,26 @@ Run [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine) on an Andro
 Pastina is an independent Android project. This build targets **ARM64 phones running Android 9 or later** and includes Marinara Engine 2.5.3. A current Android System WebView is recommended. The APK is about 450 MB because it includes the engine and native runtimes. Allow several GB for installation, backups and optional models.
 
 ## Android Communication Features
-Pastina has optional bridges to android so that you can use sms-like features with your bots, like keeping your calls going while you switch to other apps and creating notifications that you can reply to inline. You can mute notifications for any chat for a specified time, and using the block button disables autonomous messages for that chat without having to open the app.
-![Persistent Call](screenshots/persist-call.gif) ![Poppup Reply](screenshots/popup-reply.gif) ![Blocking Reply](screenshots/reply-block.gif)
+Pastina has optional bridges to android that you can turn on in settings which let you use SMS-like features with your bots, such as keeping your calls going while you switch to other apps and creating notifications that you can reply to inline. You can mute notifications for any chat for a specified time, and using the block button disables autonomous messages for that chat without having to open the app. All Pastina android features are created from Pastina itself, with no changes to Marinara's source code.
+<table>
+  <tr>
+    <td><img src="screenshots/persist-call.gif" alt="Persistent call" width="320"></td>
+    <td><img src="screenshots/popup-reply.gif" alt="Popup reply" width="320"></td>
+    <td><img src="screenshots/reply-block.gif" alt="Blocking" width="320"</td>
+  </tr>
+  <tr>
+    <td align="center">Persistent call</td>
+    <td align="center">Popup reply</td>
+    <td align="center">Blocking</td>
+  </tr>
+</table>
+
+## Mari Compatibility
+<p align="center">
+  <img src="screenshots/mari-ball-knowledge.jpg" alt="Mari recognizing Pastina Shell" width="420">
+</p>
+Mari gets provided the docs for Pastina in this shell, so you can ask her questions and get help with setup and troubleshooting!
+Pastina is also the only app with Bash access for Mari, so she can write you personal add-ons or whatever else you need her to do. It is off by default, and if you turn it on a backup of your Marinara is created automatically. If the backup fails to create, she won't be given access.
 
 ## Install from a release
 
@@ -85,6 +103,22 @@ mkdir -p .build/inspect
 cat runtime/part-* | tar -xzf - -C .build/inspect
 unzip -q .build/inspect/assets/engine.zip -d .build/inspect/engine
 ```
+
+## Screenshots
+<p align="center">
+  <img src="screenshots/dock-bottom.jpg" alt="Dock at bottom" width="240">
+  <img src="screenshots/dock-left.jpg" alt="Dock on the left" width="240">
+  <img src="screenshots/dock-top.jpg" alt="Dock at top" width="240">
+  <img src="screenshots/doc-right.jpg" alt="Dock at right" width="240">
+</p>
+<p>You can change the location of the utility doc. It hides itself after a few seconds of inactivity. There are also settings for changing its color and removing the handle.</p>
+
+<p align="center">
+  <img src="screenshots/camera-permission.jpg" alt="Camera permission" width="240">
+  <img src="screenshots/mic-subnav.jpg" alt="Microphone submenu" width="240">
+  <img src="screenshots/notif-subnav.jpg" alt="Notification submenu" width="240">
+</p>
+<p>No android features are enabled by default. You can manually toggle them or choose not to use them at all.</p>
 
 ## Report an issue
 
