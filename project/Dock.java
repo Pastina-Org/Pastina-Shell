@@ -208,8 +208,17 @@ final class Dock extends FrameLayout {
                 .setOnCancelListener(d->skip.setChecked(false)).show();
         });
         box.addView(skip);
+        CheckBox autoApk=new CheckBox(themed);
+        autoApk.setText("Automatically download Pastina APK updates");
+        autoApk.setChecked(app.getBoolean("autoDownloadPastina",false));
+        box.addView(autoApk);
+        TextView appUpdateHint=new TextView(themed);
+        appUpdateHint.setText("Android still asks before installing. Downloaded updates are checked against their release checksum and the installed signing key.");
+        box.addView(appUpdateHint);
+        Button checkApk=new Button(themed);checkApk.setText("Check for Pastina updates");
+        checkApk.setOnClickListener(v->host.appUpdates.checkNow());box.addView(checkApk);
         TextView hint=new TextView(themed);
-        hint.setText("Normal startup checks stable releases. A new release replaces engine edits and can download several hundred MB. Changes apply next time the server starts.");
+        hint.setText("Normal startup checks stable releases. A new Marinara release replaces engine edits and can download several hundred MB. Changes apply next time the server starts.");
         box.addView(hint);
         ScrollView sc=new ScrollView(themed);sc.addView(box);
         AlertDialog settingsDialog=menu.setTitle("Utility dock").setView(sc)
@@ -217,7 +226,7 @@ final class Dock extends FrameLayout {
           .setNegativeButton("Cancel",null).setOnDismissListener(d->schedule()).show();
         settingsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
               if(chosen[0]==0){hex.requestFocus();return;}
-              app.edit().putBoolean("skip",skip.isChecked()).apply();
+              app.edit().putBoolean("skip",skip.isChecked()).putBoolean("autoDownloadPastina",autoApk.isChecked()).apply();
               prefs.edit().putInt("color",chosen[0]).putInt("edge",options.getCheckedRadioButtonId()-100).putBoolean("auto",hide.isChecked()).putBoolean("grip",tab.isChecked()).apply();load();
               settingsDialog.dismiss();
           });
