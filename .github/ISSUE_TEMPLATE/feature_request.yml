@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement to Pastina Shell
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for Pastina Shell or its Android integration. Features belonging in Marinara Engine itself should be requested in [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine/issues).
+  - type: textarea
+    id: need
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation where the current behavior gets in your way.
+      placeholder: I need to…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Pastina to do?
+      description: A short description of the behavior or control you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, mockups, or related use cases are welcome.
+    validations:
+      required: false
