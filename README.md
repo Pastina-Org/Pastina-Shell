@@ -6,6 +6,10 @@ Run [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine) on an Andro
 
 Pastina is an independent Android project. This build targets **ARM64 phones running Android 9 or later** and includes Marinara Engine 2.5.3. A current Android System WebView is recommended. The APK is about 450 MB because it includes the engine and native runtimes. Allow several GB for installation, backups and optional models.
 
+## Android Communication Features
+Pastina has optional bridges to android so that you can use sms-like features with your bots, like keeping your calls going while you switch to other apps and creating notifications that you can reply to inline. You can mute notifications for any chat for a specified time, and using the block button disables autonomous messages for that chat without having to open the app.
+![Persistent Call](screenshots/persist-call.gif) ![Poppup Reply](screenshots/popup-reply.gif) ![Blocking Reply](screenshots/reply-block.gif)
+
 ## Install from a release
 
 1. Open **Releases** on this repository and download the latest **Pastina-Shell-…apk** asset. GitHub’s automatic source archives are for developers.
