@@ -247,6 +247,7 @@ final class AppUpdates {
             Intent intent=new Intent(Intent.ACTION_INSTALL_PACKAGE);
             intent.setDataAndType(uri,"application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.putExtra(Intent.EXTRA_RETURN_RESULT,true);
             host.startActivityForResult(intent,REQUEST_INSTALL);
         }catch(Exception e){
             Toast.makeText(host,"Android could not open the APK installer.",Toast.LENGTH_LONG).show();
