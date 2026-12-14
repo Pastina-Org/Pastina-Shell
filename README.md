@@ -2,6 +2,8 @@
 
 # Pastina Shell
 
+[User guide](docs/README.md) · [Installation](docs/INSTALLATION.md) · [Updates](docs/UPGRADING.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [FAQ](docs/FAQ.md)
+
 Run [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine) on an Android phone with one app. Pastina starts a local Node.js server, opens Marinara in a WebView, and keeps your project and chats in the app’s private storage. You can use it without installing Termux or running a separate server.
 
 Pastina is an independent Android project. This build targets **ARM64 phones running Android 9 or later** and includes Marinara Engine 2.5.3. A current Android System WebView is recommended. The APK is about 450 MB because it includes the engine and native runtimes. Allow several GB for installation, backups and optional models.
@@ -90,6 +92,9 @@ The first build downloads pinned Android build tools, Android API 35 and the Ecl
 On first use, the script generates a private signing key and password under **.signing/**. Back up both files privately. Reuse the same pair for every update. A locally signed build needs its own matching signature for upgrades. Never commit the signing directory.
 
 ### Project layout
+
+- **[docs/](docs/README.md)** contains the public user handbook.
+- **[guide/](guide/)** contains the templates Pastina installs for Professor Mari.
 
 - **project/** contains Android Java sources, resources, the WebView bridge, Node.js integration, recovery and compiler scripts.
 - **runtime/** contains the pinned engine, native ARM64 executables, Java dependencies and notices in numbered parts. Keep every part together. The build automatically joins them. Each part is under 23 MiB.

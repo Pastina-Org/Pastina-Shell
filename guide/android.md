@@ -8,6 +8,14 @@ Pastina Shell runs Marinara Engine inside the Android app. You do not need a sep
 
 To change the dock and menus, choose a swatch or type a six-digit hex color such as #243449. Check the preview and tap Apply. Default color restores the original shade. Change the chat theme inside Marinara. Pastina adjusts Android's bottom navigation bar to the page or the visible bottom dock.
 
+## Pastina app updates
+
+On builds with the app updater, Pastina checks GitHub Releases when it opens before starting Marinara. This check needs an internet connection and a public repository; network errors do not block startup. Choose **Open GitHub** to download and install the APK yourself. To use the built-in installer, enable **Allow Pastina to download and open APK updates** in Dock settings, tap Apply, then choose **Use Pastina** when offered. Automatic downloads are a separate opt-in. Pastina checks the APK checksum and signing key before handing it to Android.
+
+Dock settings can enable automatic APK downloads. This only downloads the file; Android still asks you to approve installation. On first use, Android may ask you to allow Pastina to request app installs. Pastina cannot silently install an update.
+
+The hidden Pastina developer tools can switch between Stable and Development builds. Development builds come from the `dev` branch and require a signed `dev-latest` release. Switching channels installs a newer APK; it does not change the running APK's source tree. Android will not install a lower version code, so switching back may require waiting for a newer stable release.
+
 ## Microphone, camera, speech and Calls
 
 Tap the microphone for voice input or the camera for video. Confirm Enable and respond to Android's permission dialog. If Android blocks a repeat prompt, check Dock settings → App permissions. Disabling capture can reload the page, so save unfinished work. TTS playback alone needs no microphone. Dictation depends on an installed recognition service.
