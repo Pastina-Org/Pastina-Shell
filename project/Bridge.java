@@ -120,13 +120,6 @@ final class Bridge {
     @JavascriptInterface public void generationResult(String k,String id,boolean reply,String chat,String error){
         run(k,()->owner.access.replies.actions.finish(id,reply,chat,error));
     }
-    @JavascriptInterface public void callModelIssue(String k){
-        run(k,()->new android.app.AlertDialog.Builder(owner)
-            .setTitle("Marinara Calls has no model")
-            .setMessage("Marinara returned no reply for this call. This can happen when the chat uses “Main” instead of a specific model connection. In the chat settings, select a specific model connection, then try the call again.")
-            .setPositiveButton("OK",null)
-            .show());
-    }
     @JavascriptInterface public void replyPreferences(String k,boolean conversation,boolean generation){
         run(k,()->owner.access.prefs.edit().putBoolean("conversationMobile",conversation)
             .putBoolean("generationMobile",generation).apply());
