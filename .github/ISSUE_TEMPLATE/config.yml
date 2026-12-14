@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Marinara Engine issues
+    url: https://github.com/Pasta-Devs/Marinara-Engine/issues
+    about: Report behavior that also occurs in Marinara Engine outside Pastina to its upstream project.
