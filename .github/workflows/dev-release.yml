@@ -1,8 +1,5 @@
 name: Development APK
 on:
-  push:
-    branches:
-      - dev
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,6 +11,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Require the dev branch
+        run: |
+          if [ "$GITHUB_REF_NAME" != "dev" ]; then
+            echo "Run this workflow with the dev branch selected."
+            exit 1
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
