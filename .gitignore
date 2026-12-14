@@ -1,0 +1,14 @@
+.build/
+.signing/
+out/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+password
+local.properties
+.env*
+*.log
+*.orig
+__pycache__/

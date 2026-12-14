@@ -1,0 +1,7 @@
+runtime/part-* binary
+*.gz binary
+*.jar binary
+*.webp binary
+*.sh text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
