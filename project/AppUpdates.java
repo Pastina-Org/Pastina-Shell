@@ -82,7 +82,7 @@ final class AppUpdates {
                     checksumUrl=check.optString("browser_download_url");break;
                 }
             }
-            if(checksumUrl.isEmpty())return null;
+            
             return new Release(obj.optString("name",filename),obj.optString("html_url"),asset.optString("browser_download_url"),checksumUrl,version);
         }
         return null;
@@ -100,20 +100,24 @@ final class AppUpdates {
             return text?body:body.startsWith("[")?new JSONArray(body):new JSONObject(body);
         }finally{connection.disconnect();}
     }
+    boolean enabled(){return host.getSharedPreferences("app",0).getBoolean("inAppUpdates",false);}
     void checkBeforeStart(Runnable proceed){
         host.status("Checking for Pastina updates…");
         check(release->{
             if(release==null){proceed.run();return;}
             boolean automatic=host.getSharedPreferences("app",0).getBoolean("autoDownloadPastina",false);
-            if(automatic)download(release,true,proceed);else offer(release,proceed);
+            if(enabled()&&automatic&&!release.checksum.isEmpty())download(release,true,proceed);else offer(release,proceed);
         });
     }
     void offer(Release release,Runnable proceed){
-        new AlertDialog.Builder(host).setTitle("Pastina update available")
-            .setMessage("Pastina Shell "+release.version+" is available. You can review the release notes or download the APK. Android will ask you to confirm before installing.")
-            .setPositiveButton("Release notes",(d,w)->{openPage(release.page);proceed.run();})
-            .setNeutralButton("Download APK",(d,w)->download(release,false,proceed))
-            .setNegativeButton("Later",(d,w)->proceed.run()).setOnCancelListener(d->proceed.run()).show();
+        boolean local=enabled()&&!release.checksum.isEmpty();
+        AlertDialog.Builder prompt=new AlertDialog.Builder(host).setTitle("Pastina update available")
+            .setMessage("Pastina Shell "+release.version+" is available. Open GitHub to download and install the APK yourself. "+(local?"Or let Pastina download it and open Android’s installer.":"For in-app downloads, opt in under Dock settings.")+"")
+            .setPositiveButton("Open GitHub",(d,w)->{openPage(release.page);proceed.run();})
+
+            .setNegativeButton("Later",(d,w)->proceed.run()).setOnCancelListener(d->proceed.run());
+        if(local)prompt.setNeutralButton("Use Pastina",(d,w)->download(release,false,proceed));
+        prompt.show();
     }
     void openPage(String page){
         try{host.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(page)));}
@@ -123,7 +127,7 @@ final class AppUpdates {
         check(release->{
             if(release==null){Toast.makeText(host,"No newer signed build is available on this channel.",Toast.LENGTH_LONG).show();return;}
             boolean automatic=host.getSharedPreferences("app",0).getBoolean("autoDownloadPastina",false);
-            if(automatic)download(release,true,()->{});else offer(release,()->{});
+            if(enabled()&&automatic&&!release.checksum.isEmpty())download(release,true,()->{});else offer(release,()->{});
         });
     }
     void chooseChannel(){
@@ -236,7 +240,7 @@ final class AppUpdates {
                 .setPositiveButton("Open Android settings",(d,w)->{
                     try{host.startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+host.getPackageName())),REQUEST_SOURCE);}
                     catch(Exception e){finishPending();}
-                }).setNegativeButton("Cancel",(d,w)->finishPending()).show();
+                }).setNegativeButton("Cancel",(d,w)->finishPending()).setOnCancelListener(d->finishPending()).show();
             return;
         }
         launchInstaller();
