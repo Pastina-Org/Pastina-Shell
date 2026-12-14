@@ -89,6 +89,17 @@ The first build downloads pinned Android build tools, Android API 35 and the Ecl
 
 On first use, the script generates a private signing key and password under **.signing/**. Back up both files privately. Reuse the same pair for every update. A locally signed build needs its own matching signature for upgrades. Never commit the signing directory.
 
+### Development builds and in-app updates
+
+The `dev` branch is the development line. To publish its current signed test build, open **Actions → Development APK**, select the `dev` branch, and run the workflow. It replaces the `dev-latest` prerelease with the current APK and SHA-256 file. The app's hidden Pastina developer tools can select Development builds and install that release.
+
+The workflow requires two repository Actions secrets containing the signing key used by the installed APK:
+
+- `PASTINA_SIGNING_KEY_BASE64`: Base64 encoding of `.signing/signing.p12`.
+- `PASTINA_SIGNING_KEY_PASSWORD`: the contents of `.signing/password`.
+
+Never add either value to the repository. A different key cannot update an existing installation. Dev APK version codes increase with workflow runs; set each stable release's version code above the highest dev build before publishing it. In-app release checks require this repository to be public.
+
 ### Project layout
 
 - **project/** contains Android Java sources, resources, the WebView bridge, Node.js integration, recovery and compiler scripts.
