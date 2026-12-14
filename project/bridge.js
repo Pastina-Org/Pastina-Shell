@@ -3,6 +3,29 @@
  const api=window.LocalDevice;
  if(!api)return;
  window.__localInstalled=key;
+ const nativeFetch=window.fetch.bind(window);
+ let emptyCallNoticeAt=0;
+ window.fetch=function(input,init){
+  let requestUrl='',method='GET';
+  try{
+   requestUrl=new URL(typeof input==='string'?input:input.url,location.href).pathname;
+   method=String(init?.method||(input instanceof Request?input.method:'GET')).toUpperCase();
+  }catch{}
+  const response=nativeFetch(input,init);
+  if(method==='POST'&&/\/api\/conversation-calls\/[^/]+\/messages$/.test(requestUrl)){
+   response.then(result=>{
+    if(!result.ok)return;
+    result.clone().json().then(data=>{
+     if(!Array.isArray(data?.turns)||data.turns.length!==0||!Array.isArray(data?.assistantMessages)||data.assistantMessages.length!==0)return;
+     const now=Date.now();
+     if(now-emptyCallNoticeAt<10000)return;
+     emptyCallNoticeAt=now;
+     api.callModelIssue(key);
+    }).catch(()=>{});
+   }).catch(()=>{});
+  }
+  return response;
+ };
  function followTheme(){
   const pixel=document.createElement('canvas');
   pixel.width=pixel.height=1;
