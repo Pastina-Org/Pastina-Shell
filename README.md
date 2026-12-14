@@ -12,7 +12,7 @@ Pastina has optional bridges to android that you can turn on in settings which l
   <tr>
     <td><img src="screenshots/persist-call.gif" alt="Persistent call" width="320"></td>
     <td><img src="screenshots/popup-reply.gif" alt="Popup reply" width="320"></td>
-    <td><img src="screenshots/reply-block.gif" alt="Blocking" width="320"</td>
+    <td><img src="screenshots/reply-block.gif" alt="Blocking" width="320"></td>
   </tr>
   <tr>
     <td align="center">Persistent call</td>
