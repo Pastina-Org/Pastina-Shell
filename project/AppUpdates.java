@@ -89,14 +89,15 @@ final class AppUpdates {
     }
     Object request(String url,boolean text)throws Exception{
         HttpURLConnection connection=(HttpURLConnection)new URL(url).openConnection();
-        connection.setConnectTimeout(2500);connection.setReadTimeout(4000);
+        connection.setConnectTimeout(1500);connection.setReadTimeout(2000);
         connection.setRequestProperty("User-Agent","Pastina-Shell");
         connection.setRequestProperty("Accept",text?"application/octet-stream":"application/vnd.github+json");
         try(InputStream in=connection.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buffer=new byte[16384];int count,total=0;
             while((count=in.read(buffer))!=-1){total+=count;if(total>2_000_000)throw new IOException("Response too large");out.write(buffer,0,count);}
             byte[] bytes=out.toByteArray();
-            return text?new String(bytes,"UTF-8"):new JSONObject(new String(bytes,"UTF-8"));
+            String body=new String(bytes,"UTF-8").trim();
+            return text?body:body.startsWith("[")?new JSONArray(body):new JSONObject(body);
         }finally{connection.disconnect();}
     }
     void checkBeforeStart(Runnable proceed){
@@ -159,7 +160,7 @@ final class AppUpdates {
             File ready=apk;String problem=failure;
             host.runOnUiThread(()->{
                 progress.dismiss();
-                if(problem!=null){Toast.makeText(host,problem,Toast.LENGTH_LONG).show();proceed.run();return;}
+                if(problem!=null){if(ready!=null)ready.delete();Toast.makeText(host,problem,Toast.LENGTH_LONG).show();proceed.run();return;}
                 new AlertDialog.Builder(host).setTitle("Pastina update ready")
                     .setMessage(automatic?"The new APK was downloaded and verified. Android still requires your approval to install it.":"The APK was downloaded and verified. Android will ask you to approve the installation.")
                     .setPositiveButton("Install",(d,w)->install(ready,proceed))
