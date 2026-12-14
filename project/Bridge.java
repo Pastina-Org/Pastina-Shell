@@ -106,8 +106,15 @@ final class Bridge {
     }
     @JavascriptInterface public void autonomousResult(String k,String chat,boolean success){
         run(k,()->{
-            owner.access.toastMessage(success?"Autonomous messages disabled for this chat":"Could not confirm change. Check chat settings.");
-            if(success)owner.access.manager.cancel(MessageActions.PREFIX+chat,1);
+            if(!success){
+                owner.access.toastMessage("Could not confirm change. Check chat settings.");
+                return;
+            }
+            String tag=MessageActions.PREFIX+chat;
+            ReplyAlerts.Reply event=owner.access.replies.latest.get(tag);
+            String name=event==null||event.name==null||event.name.trim().isEmpty()?"this chat":event.name;
+            owner.access.toastMessage("Autonomous messages disabled for "+name);
+            owner.access.manager.cancel(tag,1);
         });
     }
     @JavascriptInterface public void generationResult(String k,String id,boolean reply,String chat,String error){
