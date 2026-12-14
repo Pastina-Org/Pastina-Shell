@@ -1,0 +1,68 @@
+name: Pastina bug report
+description: Report a problem specific to Pastina Shell
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pastina runs Marinara Engine inside an Android app. If the same problem also happens in Marinara outside Pastina, please report it to [Marinara Engine](https://github.com/Pasta-Devs/Marinara-Engine/issues) as well.
+  - type: input
+    id: pastina-version
+    attributes:
+      label: Pastina version
+      description: Find this in Developer tools → Diagnostics.
+      placeholder: "Build 47"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Samsung Galaxy S26, Android 16"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Where does the problem occur?
+      description: Choose whether you have seen this outside Pastina. Select Not sure if you have not checked.
+      options:
+        - Pastina only
+        - Also happens in Marinara outside Pastina
+        - Not sure or not tested
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include the exact error text if possible.
+      placeholder: Describe the result you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: List the steps and settings needed to see the problem.
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: Describe the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant diagnostics
+      description: Remove API keys, passwords, tokens, private chat text, and personal data before posting logs. You may attach a redacted diagnostic export.
+      render: text
+    validations:
+      required: false
