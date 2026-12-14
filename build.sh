@@ -36,7 +36,7 @@ if [[ ! -f "$root/.signing/signing.p12" ]]; then
 fi
 cp -R project/res/. res/
 cp project/pastina.webp res/drawable-nodpi/pastina.webp
-cp "$root"/docs/pastina-shell/*.md assets/guide/
+cp "$root"/guide/*.md assets/guide/
 pocket_jars=(project/zip4j.jar pocket/*.jar)
 pocket_cp=$(IFS=:; printf '%s' "${pocket_jars[*]}")
 java -jar ecj.jar -8 -proc:none -cp "android.jar:$pocket_cp" -d classes project/*.java

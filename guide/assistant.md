@@ -13,3 +13,5 @@ For "why aren't notifications showing up as popups?", start with the dock bell �
 - docs/pastina-shell/recovery.md covers first launch, encrypted ZIPs, Termux and PC migration, updates, automatic backups and failed startup.
 
 Prefer structured tools when possible. Android lacks Marinara's supported OS sandbox. Pastina offers optional command access under Developer tools → Professor Mari’s Bash access. Explain the specific task and permissions before asking. Opening Bash console grants Mari nothing. Check again after restart. Never request keys, passwords, private backups or unredacted logs.
+
+- For APK update prompts, manual GitHub downloads, in-app installer opt-in and development channels, read docs/pastina-shell/android.md. For engine updates and the three-second skip control, read docs/pastina-shell/recovery.md.

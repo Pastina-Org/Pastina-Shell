@@ -10,7 +10,7 @@ To change the dock and menus, choose a swatch or type a six-digit hex color such
 
 ## Pastina app updates
 
-When Pastina opens, it checks GitHub Releases before starting Marinara. This check needs an internet connection and a public repository; network errors do not block startup. Choose **Open GitHub** to download and install the APK yourself. To use the built-in installer, enable **Allow Pastina to download and open APK updates** in Dock settings, tap Apply, then choose **Use Pastina** when offered. Automatic downloads are a separate opt-in. Pastina checks the APK checksum and signing key before handing it to Android.
+On builds with the app updater, Pastina checks GitHub Releases when it opens before starting Marinara. This check needs an internet connection and a public repository; network errors do not block startup. Choose **Open GitHub** to download and install the APK yourself. To use the built-in installer, enable **Allow Pastina to download and open APK updates** in Dock settings, tap Apply, then choose **Use Pastina** when offered. Automatic downloads are a separate opt-in. Pastina checks the APK checksum and signing key before handing it to Android.
 
 Dock settings can enable automatic APK downloads. This only downloads the file; Android still asks you to approve installation. On first use, Android may ask you to allow Pastina to request app installs. Pastina cannot silently install an update.
 
