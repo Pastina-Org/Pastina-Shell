@@ -70,7 +70,7 @@
   try{
    const response=await fetch(origin+'/api/chats/'+encodeURIComponent(chat)+'/metadata',{
     method:'PATCH',
-    headers:{'Content-Type':'application/json'},
+    headers:{'Content-Type':'application/json','x-marinara-csrf':'1'},
     body:JSON.stringify({autonomousMessages:false}),
     redirect:'error'
    });
@@ -95,13 +95,52 @@
   }
   throw Error('Client unavailable');
  }
+ async function* notificationEvents(request){
+  const response=await fetch(origin+'/api/generate',{
+   method:'POST',redirect:'error',signal:AbortSignal.timeout(175000),
+   headers:{'Content-Type':'application/json','x-marinara-csrf':'1'},
+   body:JSON.stringify(request)
+  });
+  if(!response.ok){
+   const body=await response.json().catch(()=>null);
+   throw Object.assign(new Error('Generation rejected'),{status:response.status,detail:body?.error});
+  }
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer='';
+  try{
+   for(;;){
+    const {value,done}=await reader.read();
+    buffer+=value||'';
+    const lines=buffer.split('\n');
+    buffer=done?'':lines.pop();
+    for(const line of lines){
+     if(!line.startsWith('data:'))continue;
+     const data=line.slice(5).trim();
+     if(!data||data==='[DONE]')continue;
+     yield JSON.parse(data);
+    }
+    if(done)return;
+   }
+  }finally{reader.releaseLock()}
+ }
+ function replyError(detail,status){
+  const message=String(detail?.message||detail||'');
+  if(/no connection|connection.*(missing|not found|not configured)|select a connection/i.test(message))
+   return 'Check the model connection in this chat.';
+  if(status===409)return 'Chat is busy. Check chat before retrying.';
+  if(status)return 'Reply request failed (HTTP '+status+'). Check chat.';
+  return 'Generation failed. Check chat before retrying.';
+ }
  window.__pastinaGenerate=async(id,chatId,text)=>{
   const reply=!!text;
   let error='Generation failed. Check chat.';
   try{
-   const client=await engineExport('app-dialogs',item=>typeof item?.streamEvents==='function'&&typeof item?.get==='function');
+   const client=reply?null:await engineExport('app-dialogs',item=>typeof item?.streamEvents==='function'&&typeof item?.get==='function');
    const nativeAlert=reply?null:await engineExport('notification-sound',item=>typeof item==='function'&&item.toString().includes('.showNotification(')&&!item.toString().includes('serviceWorker'));
-   const chat=await client.get('/chats/'+chatId);
+   error='Could not load chat. Open Marinara.';
+   const response=await fetch(origin+'/api/chats/'+encodeURIComponent(chatId),{cache:'no-store',redirect:'error'});
+   if(!response.ok){error='Could not open chat (HTTP '+response.status+').';return}
+   const chat=await response.json();
    const meta=typeof chat.metadata==='string'?JSON.parse(chat.metadata):chat.metadata;
    if(meta?.multiplayer||meta?.internalAssistant||(!reply&&chat.mode!=='conversation')){
     error='Choose a private conversation';
@@ -112,11 +151,15 @@
    if(!reply&&!characterId){error='No character selected';return}
    const ui=JSON.parse(localStorage.getItem(uiKey)||'{}').state||{};
    const request={chatId,connectionId:null,streaming:ui.enableStreaming??true};
-   if(reply)request.userMessage=text;
+   if(reply){request.userMessage=text;request.submissionId=id;}
    else Object.assign(request,{forCharacterId:characterId,autonomous:true,skipPresenceDelay:true});
    let saved=false;
-   for await(const event of client.streamEvents('/generate',request,AbortSignal.timeout(175000))){
-    if(event.type==='error'||event.type==='generation_discarded')return;
+   error='Reply unconfirmed. Check chat before retrying.';
+   const events=reply?notificationEvents(request):client.streamEvents('/generate',request,AbortSignal.timeout(175000));
+   for await(const event of events){
+    if(event.type==='error'){error=replyError(event.data?.error||event.data);return}
+    if(event.type==='generation_discarded'){error='Generation discarded. Check chat.';return}
+    if(event.type==='message_saved'&&event.data?.role==='user')error='Message saved. Check chat for the response.';
     if(event.type==='message_saved'&&event.data?.role==='assistant')saved=true;
     if(event.type==='done'&&event.data?.messageId)saved=true;
    }
@@ -131,7 +174,7 @@
      if(!nativeAlert(options))error='Saved. Check Mobile App settings and focus.';
     }else error='Saved. Enable autonomous Mobile App alerts.';
    }
-  }catch{}finally{
+  }catch(e){if(e.status)error=replyError(e.detail,e.status)}finally{
    api.generationResult(key,id,reply,chatId,error);
    const cache=window.__MARINARA_HOST__?.queryClient;
    cache?.invalidateQueries({queryKey:['chats','messages',chatId]});

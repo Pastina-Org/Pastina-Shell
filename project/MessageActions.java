@@ -126,7 +126,7 @@ public class MessageActions extends BroadcastReceiver {
         uiTest=null;
         job=null;
         if(reply){
-            if(!error.isEmpty())alerts.access.notifyUser("Check chat before retrying your reply",PREFIX+chat);
+            if(!error.isEmpty())alerts.access.notifyUser(error,PREFIX+chat);
         }else debug(error.isEmpty()?"Message generated":error);
     }
 }
