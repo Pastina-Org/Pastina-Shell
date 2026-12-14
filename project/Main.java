@@ -31,6 +31,44 @@ public class Main extends Activity {
     String download;
     OutputStream sink;
     boolean closing;
+    final android.os.Handler serverLogHandler=new android.os.Handler(android.os.Looper.getMainLooper());
+    long serverLogPosition=-1;
+    boolean callModelWarningPending,callModelWarningVisible;
+    final Runnable serverLogWatcher=new Runnable(){
+        public void run(){
+            File log=new File(getFilesDir(),"boot.log");
+            if(log.isFile())try(RandomAccessFile input=new RandomAccessFile(log,"r")){
+                long length=input.length();
+                if(serverLogPosition<0||serverLogPosition>length)serverLogPosition=length;
+                input.seek(serverLogPosition);
+                String line;
+                while((line=input.readLine())!=null)
+                    if(line.contains("[conversation-call] Chat ")&&line.contains(" has no connection; the call cannot answer"))
+                        callModelWarningPending=true;
+                serverLogPosition=input.getFilePointer();
+            }catch(IOException ignored){}
+            showCallModelWarning();
+            if(!isFinishing()&&!isDestroyed())serverLogHandler.postDelayed(this,750);
+        }
+    };
+    void startServerLogMonitor(){
+        File log=new File(getFilesDir(),"boot.log");
+        serverLogPosition=log.isFile()?log.length():0;
+        serverLogHandler.removeCallbacks(serverLogWatcher);
+        serverLogHandler.postDelayed(serverLogWatcher,750);
+    }
+    void showCallModelWarning(){
+        if(!callModelWarningPending||callModelWarningVisible||web==null||!local(web.getUrl())
+            ||isFinishing()||isDestroyed()||!hasWindowFocus())return;
+        callModelWarningPending=false;
+        callModelWarningVisible=true;
+        AlertDialog dialog=new AlertDialog.Builder(this)
+            .setTitle("Marinara Calls needs a model")
+            .setMessage("Marinara reported that this chat has no model connection, so Calls cannot answer. This can happen when the chat uses “Main” instead of a specific model. In this chat’s settings, select a specific model connection, then try the call again.")
+            .setPositiveButton("OK",null).create();
+        dialog.setOnDismissListener(ignored->callModelWarningVisible=false);
+        dialog.show();
+    }
     static final java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor();
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -236,6 +274,7 @@ public class Main extends Activity {
                     starting=false;Engine.skipOnce=false;Engine.checkOnce=false;
                     if(!Engine.notice.isEmpty())Toast.makeText(this,Engine.notice,Toast.LENGTH_LONG).show();
                     if(!Engine.guideError.isEmpty())Toast.makeText(this,"Mari guide unavailable. Check Developer tools → Pastina guide status.",Toast.LENGTH_LONG).show();
+                    startServerLogMonitor();
                     CookieManager cookies=CookieManager.getInstance();
                     cookies.setAcceptCookie(true);
                     cookies.setCookie(Engine.origin,"MarinaraAndroidSession="+Engine.token+"; Path=/; HttpOnly; SameSite=Strict",ok->{
