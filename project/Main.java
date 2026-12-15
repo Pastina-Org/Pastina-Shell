@@ -112,6 +112,7 @@ public class Main extends Activity {
     @Override protected void onResume(){
         super.onResume();
         access.replies.paused=false;
+        access.replies.trace("App resumed · requested chat refresh="+(web!=null));
         refreshNavigationBar();
         if(access.returning&&access.awaiting>0){access.returning=false;access.result(access.awaiting);}
         if(bridge!=null)bridge.stopCall();
@@ -129,6 +130,7 @@ public class Main extends Activity {
         voiceMenu.cancelRecording();
         if(bridge!=null&&CallService.call!=bridge&&bridge.voice!=null)bridge.finish("","aborted");
         access.replies.paused=true;
+        access.replies.trace("App paused");
         super.onPause();
     }
     void renew(){

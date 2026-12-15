@@ -5,6 +5,22 @@ try{os.networkInterfaces()}catch{
 }
 if(require('node:worker_threads').isMainThread && process.env.APP_READY){
  const fs=require('node:fs'), crypto=require('node:crypto');
+ const originScope=new (require('node:async_hooks').AsyncLocalStorage)();
+ const awayLog=(event)=>console.log('[Pastina Away]',new Date().toISOString(),event);
+ globalThis[Symbol.for('pastina.away.run')]=async (generate,args)=>{
+  awayLog('server scheduler started generation');
+  try{
+   const ok=await originScope.run('server',()=>generate(...args));
+   awayLog(ok?'server generation completed':'server generation returned without a message');
+   return ok;
+  }catch(error){awayLog('server generation threw');throw error}
+ };
+ let lastBeat=Date.now();
+ setInterval(()=>{
+  const now=Date.now();
+  awayLog('server heartbeat elapsed='+String(now-lastBeat)+'ms');
+  lastBeat=now;
+ },600000).unref();
  globalThis[Symbol.for('pastina.reply')]=(input,message,character,mode)=>{
   try{
    const detailed=fs.existsSync(require("node:path").join(require("node:path").dirname(process.env.APP_READY),"pastina-detailed"));
@@ -13,14 +29,15 @@ if(require('node:worker_threads').isMainThread && process.env.APP_READY){
    const raw=String(message.content||'');
    const plain=raw.replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi,'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
    const data={id:message.id,chat:input.chatId,name:character?.name?.slice(0,100)||'Character',
-    conversation:mode==="conversation",auto:input.autonomous===true,avatar:character?.avatarPath||'',
+    conversation:mode==="conversation",auto:input.autonomous===true,source:originScope.getStore()||"UI",avatar:character?.avatarPath||'',
     preview:detailed?(plain.length>180?plain.slice(0,179)+'…':plain):''};
    const path=require('node:path');
    const dest=path.join(path.dirname(process.env.APP_READY),'reply-'+crypto.randomBytes(16).toString('hex'));
    fs.writeFileSync(dest+'.tmp',JSON.stringify(data),{flag:'wx',mode:0o600});
+   if(data.auto)awayLog(data.source+" saved autonomous message and handed event to Android");
    fs.renameSync(dest+'.tmp',dest);
    setTimeout(()=>fs.rmSync(dest,{force:true}),15000).unref();
-  }catch{}
+  }catch{if(input.autonomous===true)awayLog("autonomous notification handoff failed")}
  };
  globalThis[Symbol.for("pastina.scheduler")]=(app,generate)=>{
   const path=require("node:path"),dir=path.dirname(process.env.APP_READY);
@@ -86,7 +103,10 @@ if(require('node:worker_threads').isMainThread && process.env.APP_READY){
        }finally{clearGenerationInProgress(chatId,claim);}
       });
     `;
-    return {...result,source:code.replace(marker,()=>install+marker)};
+    const declaration='const generateAutonomousMessage =';
+    const wrap='const generateAutonomousMessage = (...args) => globalThis[Symbol.for("pastina.away.run")](pastinaGenerateAutonomousMessage,args);\n';
+    awayLog('server scheduler diagnostics connected');
+    return {...result,source:code.replace(declaration,wrap+'const pastinaGenerateAutonomousMessage =').replace(marker,()=>install+marker)};
    }
    if(url.endsWith('/routes/generate.routes.js')&&result.source!=null){
     const code=Buffer.from(result.source).toString('utf8');

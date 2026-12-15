@@ -179,6 +179,11 @@ final class Access {
         if(chat&&image!=null)ConversationAlert.apply(host,builder,tag,title,body,image);
         replies.actions.attach(builder,tag);
         Notification n=builder.build();
-        try{manager.notify(tag,1,n);}catch(SecurityException ignored){}
+        try{
+            manager.notify(tag,1,n);
+            if(chat)replies.trace("NotificationManager accepted a chat notification");
+        }catch(SecurityException ignored){
+            if(chat)replies.trace("Android rejected a chat notification");
+        }
     }
 }

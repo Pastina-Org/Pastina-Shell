@@ -36,9 +36,25 @@ final class ReplyAlerts {
     final Map<String,Reply> latest=new LinkedHashMap<>();
     final Handler handler=new Handler(Looper.getMainLooper());
     boolean paused=true,closed;
+    long lastBeat=SystemClock.elapsedRealtime(),lastAwake=SystemClock.uptimeMillis();
+    final Runnable heartbeat=new Runnable(){
+        public void run(){
+            long now=SystemClock.elapsedRealtime(),awake=SystemClock.uptimeMillis();
+            trace("Android observer heartbeat · background="+paused+" · elapsed="+(now-lastBeat)+"ms · awake="+(awake-lastAwake)+"ms · idle="+host.getSystemService(android.os.PowerManager.class).isDeviceIdleMode());
+            lastBeat=now;lastAwake=awake;
+            handler.postDelayed(this,600000);
+        }
+    };
+    void trace(String event){
+        android.content.SharedPreferences log=host.getSharedPreferences("away-diagnostic",0);
+        String history=log.getString("history","")+java.time.Instant.now()+" "+event+"\n";
+        if(history.length()>40000)history=history.substring(history.indexOf('\n',history.length()-40000)+1);
+        log.edit().putString("history",history).apply();
+    }
     String lastAway="No autonomous reply received in this app session.";
 
     void awayStatus(Reply reply,String status){
+        if(reply.autonomous)trace(reply.source+" · "+status);
         if(reply.autonomous)lastAway=java.text.DateFormat.getDateTimeInstance().format(new Date())+" · "+status;
     }
 
@@ -48,11 +64,11 @@ final class ReplyAlerts {
         String channelState=channel==null?"Not created yet":channel.getImportance()==NotificationManager.IMPORTANCE_NONE?"Blocked":"Enabled";
         return "Android notifications: "+(access.enabled(3)?"Allowed":"Off")+
             "\nMarinara mobile alerts: "+(access.prefs.getBoolean("conversationMobile",false)?"On":"Off")+
-            "\nMarinara replies channel: "+channelState+"\n\n"+lastAway;
+            "\nMarinara replies channel: "+channelState+"\n\n"+lastAway+"\n\n"+host.getSharedPreferences("away-diagnostic",0).getString("history","");
     }
 
     static final class Reply {
-        String id,name,tag,preview,avatar;
+        String id,name,tag,preview,avatar,source;
         boolean autonomous,posted,conversation;
         long received=SystemClock.elapsedRealtime();
     }
@@ -86,11 +102,14 @@ final class ReplyAlerts {
                     r.avatar=data.optString("avatar");
                     r.conversation=data.optBoolean("conversation");
                     r.autonomous=data.optBoolean("auto");
+                    r.source=data.optString("source","unknown");
                     handler.post(()->receive(r));
-                }catch(Exception ignored){}finally{file.delete();}
+                }catch(Exception ignored){handler.post(()->trace("Reply event could not be read"));}finally{file.delete();}
             }
         };
         observer.startWatching();
+        trace("Android reply observer started");
+        handler.postDelayed(heartbeat,600000);
     }
 
     void close(){
@@ -134,6 +153,7 @@ final class ReplyAlerts {
 
     void receive(Reply r){
         if(closed)return;
+        awayStatus(r,"Received by Android · background="+paused);
         if(!paused&&host.web!=null&&host.local(host.web.getUrl()))
             host.web.evaluateJavascript("window.__pastinaRefresh?.()",null);
         if(!access.enabled(3)){awayStatus(r,"Android notifications off");return;}
@@ -157,6 +177,7 @@ final class ReplyAlerts {
     }
 
     void fromWeb(String title,String tag){
+        trace("WebView requested a notification · background="+paused);
         if(!detailed()||tag==null||!tag.startsWith("marinara-chat-")){access.notifyUser(title,tag);return;}
         handler.postDelayed(()->{
             Reply r=latest.get(tag);
