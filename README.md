@@ -49,11 +49,12 @@ Swipe inward from the bottom edge or tap the handle to reveal the dock. The slid
 | Camera and screen sharing | Grant access when needed. Start sharing in a call with a compatible provider and model. Android asks which screen or app to share. |
 | Dictation | Use Android speech recognition, a compatible transcription service, or download a local Whisper model in Marinara. Clear the remote dictation server URL to use the downloaded model. Android speech services may use a network connection. |
 | Local voices | Open **Microphone → Local Pocket TTS** to download voice resources, manage samples, record a voice or import audio. Select the local service in Marinara. Use voices you have permission to use. |
+| Background conversations | In Pastina’s Notifications menu, enable **Keep Marinara running**. Leave autonomous messages enabled in the desired chats. The local server can continue after removing Pastina from Recents. This uses extra battery and may incur API charges. **Stop and exit** ends the current session. Disable the setting to prevent automatic activation on future launches. |
 | Chat alerts | Enable notifications in Pastina and the corresponding **Mobile app** alerts in Marinara. Choose **Customizable notifications** for previews, portraits, name-first titles, inline replies and chat controls. Mute individual conversations or disable autonomous messages for a chat. |
 | Local inference | Pastina includes the CPU version of llama.cpp. Model weights download separately. Small models suit short requests. Long Professor Mari prompts can take several minutes. |
 | File transfers | Use Android’s file picker for characters, lorebooks, images and exports. Choose individual files without granting broad gallery access. |
 
-Android can suspend or end background processes. Away messages need a running server and enabled alerts. Notification content can be visible on the lock screen. Remote AI, voice and transcription services receive the content you send them.
+Android can suspend or end background processes. Away messages need a running server. Mobile alerts control notification delivery. Inline replies and Block require an open WebView. Android power management may delay network access. Notification content can be visible on the lock screen. Remote AI, voice and transcription services receive the content you send them.
 
 ## Backups and recovery
 

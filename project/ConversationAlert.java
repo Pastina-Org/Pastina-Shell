@@ -17,7 +17,7 @@ final class ConversationAlert {
         return chat!=null&&chat.matches("[A-Za-z0-9_-]{1,128}")?chat:null;
     }
 
-    static void apply(Main host,Notification.Builder builder,String tag,String title,String body,Bitmap image){
+    static void apply(Context host,Notification.Builder builder,String tag,String title,String body,Bitmap image){
         String chat=tag.substring(MessageActions.PREFIX.length());
         if(!chat.matches("[A-Za-z0-9_-]{1,128}"))return;
         Intent open=new Intent(host,Main.class).setAction(OPEN).setData(Uri.parse("pastina-chat:"+chat));

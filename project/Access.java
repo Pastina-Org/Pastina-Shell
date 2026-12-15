@@ -9,6 +9,7 @@ import java.util.*;
 
 final class Access {
     final Main host;
+    final Context context;
     final ReplyAlerts replies;
     final SharedPreferences prefs;
     final NotificationManager manager;
@@ -26,10 +27,11 @@ final class Access {
     int awaiting=-1;
     String last="";
     long lastAt;
-    Access(Main a){
-        host=a;prefs=a.getSharedPreferences("access",0);
+    Access(Context a){
+        context=a.getApplicationContext();
+        host=a instanceof Main?(Main)a:null;prefs=a.getSharedPreferences("access",0);
         manager=a.getSystemService(NotificationManager.class);
-        replies=new ReplyAlerts(this);
+        replies=ReplyAlerts.attach(this);
     }
     boolean allowed(int id){
         if(id==4)return true;
@@ -135,7 +137,7 @@ final class Access {
         }
         sync();
     }
-    void toastMessage(String text){android.widget.Toast.makeText(host,text,android.widget.Toast.LENGTH_LONG).show();}
+    void toastMessage(String text){android.widget.Toast.makeText(context,text,android.widget.Toast.LENGTH_LONG).show();}
     void sync(){
         if(host.dock!=null)host.dock.refresh();
         if(host.web!=null && host.local(host.web.getUrl()))host.web.evaluateJavascript(
@@ -170,13 +172,13 @@ final class Access {
         return id;
     }
     void postReply(String title,String tag,String body,android.graphics.Bitmap image){
-        PendingIntent open=PendingIntent.getActivity(host,0,new Intent(host,Main.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent open=PendingIntent.getActivity(context,0,new Intent(context,Main.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         boolean chat=tag.startsWith(MessageActions.PREFIX);
         if(chat&&replies.chats.muted(tag))return;
-        Notification.Builder builder=new Notification.Builder(host,chat?channel:otherChannel()).setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))
+        Notification.Builder builder=new Notification.Builder(context,chat?channel:otherChannel()).setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body))
           .setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).setSmallIcon(android.R.drawable.stat_notify_chat)
           .setContentIntent(open);
-        if(chat&&image!=null)ConversationAlert.apply(host,builder,tag,title,body,image);
+        if(chat&&image!=null)ConversationAlert.apply(context,builder,tag,title,body,image);
         replies.actions.attach(builder,tag);
         Notification n=builder.build();
         try{

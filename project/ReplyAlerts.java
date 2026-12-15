@@ -11,12 +11,13 @@ import java.util.concurrent.*;
 import org.json.JSONObject;
 
 final class ReplyAlerts {
-    final Access access;
+    Access access;
+    final Context context;
     final MessageActions actions;
-    final ChatOptions chats;
+    ChatOptions chats;
     boolean detailed(){return access.prefs.getBoolean("detailed",false);}
     void detailMode(boolean enabled){
-        File marker=new File(host.getFilesDir(),"pastina-detailed");
+        File marker=new File(context.getFilesDir(),"pastina-detailed");
         try{
             if(enabled)marker.createNewFile();
             else Files.deleteIfExists(marker.toPath());
@@ -30,7 +31,7 @@ final class ReplyAlerts {
             latest.clear();
         }
     }
-    final Main host;
+    Main host;
     final FileObserver observer;
     final ExecutorService worker=Executors.newSingleThreadExecutor();
     final Map<String,Reply> latest=new LinkedHashMap<>();
@@ -40,13 +41,13 @@ final class ReplyAlerts {
     final Runnable heartbeat=new Runnable(){
         public void run(){
             long now=SystemClock.elapsedRealtime(),awake=SystemClock.uptimeMillis();
-            trace("Android observer heartbeat · background="+paused+" · elapsed="+(now-lastBeat)+"ms · awake="+(awake-lastAwake)+"ms · idle="+host.getSystemService(android.os.PowerManager.class).isDeviceIdleMode());
+            trace("Android observer heartbeat · serverAlive="+(Engine.child!=null&&Engine.child.isAlive())+" · service="+AwayService.running+" · background="+paused+" · elapsed="+(now-lastBeat)+"ms · awake="+(awake-lastAwake)+"ms · idle="+context.getSystemService(android.os.PowerManager.class).isDeviceIdleMode());
             lastBeat=now;lastAwake=awake;
             handler.postDelayed(this,600000);
         }
     };
     void trace(String event){
-        android.content.SharedPreferences log=host.getSharedPreferences("away-diagnostic",0);
+        android.content.SharedPreferences log=context.getSharedPreferences("away-diagnostic",0);
         String history=log.getString("history","")+java.time.Instant.now()+" "+event+"\n";
         if(history.length()>40000)history=history.substring(history.indexOf('\n',history.length()-40000)+1);
         log.edit().putString("history",history).apply();
@@ -59,12 +60,12 @@ final class ReplyAlerts {
     }
 
     String status(){
-        NotificationManager manager=host.getSystemService(NotificationManager.class);
+        NotificationManager manager=context.getSystemService(NotificationManager.class);
         NotificationChannel channel=manager.getNotificationChannel(Access.channel);
         String channelState=channel==null?"Not created yet":channel.getImportance()==NotificationManager.IMPORTANCE_NONE?"Blocked":"Enabled";
         return "Android notifications: "+(access.enabled(3)?"Allowed":"Off")+
             "\nMarinara mobile alerts: "+(access.prefs.getBoolean("conversationMobile",false)?"On":"Off")+
-            "\nMarinara replies channel: "+channelState+"\n\n"+lastAway+"\n\n"+host.getSharedPreferences("away-diagnostic",0).getString("history","");
+            "\nMarinara replies channel: "+channelState+"\n\n"+lastAway+"\n\n"+context.getSharedPreferences("away-diagnostic",0).getString("history","");
     }
 
     static final class Reply {
@@ -73,12 +74,25 @@ final class ReplyAlerts {
         long received=SystemClock.elapsedRealtime();
     }
 
-    ReplyAlerts(Access access){
-        this.access=access;
-        host=access.host;
+    static ReplyAlerts attach(Access access){
+        ReplyAlerts existing=MessageActions.current;
+        if(existing==null)return new ReplyAlerts(access);
+        existing.bind(access);
+        return existing;
+    }
+
+    void bind(Access next){
+        access=next;
+        host=next.host;
+        paused=true;
+        chats=new ChatOptions(next);
+    }
+
+    private ReplyAlerts(Access access){
+        context=access.context;
+        bind(access);
         actions=new MessageActions(this);
-        chats=new ChatOptions(access);
-        File dir=host.getFilesDir();
+        File dir=context.getFilesDir();
         observer=new FileObserver(dir.getPath(),FileObserver.MOVED_TO){
             public void onEvent(int event,String path){
                 if("debug-result".equals(path)){
@@ -121,9 +135,11 @@ final class ReplyAlerts {
     }
 
     void settings(){
-        String[] menu={"Notifications · "+(access.enabled(3)?"On":"Off"),"Customizable notifications · "+(detailed()?"On":"Off"),"Chat popups · Android settings  ›","Message appearance  ›","Mute active chat","Muted chats  ›","Notification mute duration · "+chats.times[access.prefs.getInt("duration",1)]};
+        String[] menu={"Keep Marinara running · "+(AwayService.enabled(context)?"On":"Off"),"Notifications · "+(access.enabled(3)?"On":"Off"),"Customizable notifications · "+(detailed()?"On":"Off"),"Chat popups · Android settings  ›","Message appearance  ›","Mute active chat","Muted chats  ›","Notification mute duration · "+chats.times[access.prefs.getInt("duration",1)]};
         new ShellMenu(host).setTitle("Notifications")
-            .setItems(detailed()?menu:Arrays.copyOf(menu,3),(d,i)->{
+            .setItems(detailed()?menu:Arrays.copyOf(menu,4),(d,index)->{
+                if(index==0){AwayService.configure(this);return;}
+                int i=index-1;
                 if(i==0)access.ask(3);
                 else if(i==2)chats.popup();
                 else if(i==3)appearance();
@@ -189,7 +205,7 @@ final class ReplyAlerts {
     Bitmap portrait(String path){
         String filename=android.net.Uri.parse(path).getLastPathSegment();
         if(!path.startsWith("/api/avatars/file/")||filename==null||!filename.matches("[a-zA-Z0-9_.-]+"))return null;
-        File file=new File(host.getFilesDir(),"data/avatars/"+filename);
+        File file=new File(context.getFilesDir(),"data/avatars/"+filename);
         if(!Files.isRegularFile(file.toPath(),LinkOption.NOFOLLOW_LINKS))return null;
         BitmapFactory.Options opts=new BitmapFactory.Options();
         opts.inJustDecodeBounds=true;

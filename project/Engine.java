@@ -216,6 +216,11 @@ final class Engine {
             Files.move(tmp,record.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }finally{Files.deleteIfExists(tmp);}
     }
+    static synchronized void resumeServer(Context c) throws Exception {
+        boolean previous=skipOnce;
+        skipOnce=true;
+        try{launch(c);}finally{skipOnce=previous;}
+    }
     static synchronized void launch(Context c) throws Exception {
         if(child!=null && child.isAlive() && token!=null)return;
         File home=c.getFilesDir(), root=new File(home,"engine"), bin=new File(home,"bin");

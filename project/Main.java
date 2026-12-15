@@ -82,7 +82,8 @@ public class Main extends Activity {
             status("Recovering interrupted import…");
             worker.execute(()->{try{Engine.stop();repo.rollback();Engine.remove(repo.work);runOnUiThread(this::initial);}
                 catch(Exception e){runOnUiThread(()->error(e.toString()));}});
-        }else initial();
+        }else if(AwayService.running&&Engine.child!=null&&Engine.child.isAlive()&&Engine.token!=null)start();
+        else initial();
     }
     Vault vault;
     ZipPassword zipPassword;
@@ -112,6 +113,7 @@ public class Main extends Activity {
     @Override protected void onResume(){
         super.onResume();
         access.replies.paused=false;
+        if(web!=null&&!closing)AwayService.ensure(this);
         access.replies.trace("App resumed · requested chat refresh="+(web!=null));
         refreshNavigationBar();
         if(access.returning&&access.awaiting>0){access.returning=false;access.result(access.awaiting);}
@@ -293,6 +295,7 @@ public class Main extends Activity {
                     starting=false;Engine.skipOnce=false;Engine.checkOnce=false;
                     if(!Engine.notice.isEmpty())Toast.makeText(this,Engine.notice,Toast.LENGTH_LONG).show();
                     if(!Engine.guideError.isEmpty())Toast.makeText(this,"Mari guide unavailable. Check Developer tools → Pastina guide status.",Toast.LENGTH_LONG).show();
+                    if(!access.replies.paused&&!closing)AwayService.ensure(this);
                     startServerLogMonitor();
                     CookieManager cookies=CookieManager.getInstance();
                     cookies.setAcceptCookie(true);
@@ -587,7 +590,7 @@ public class Main extends Activity {
         if(web.canGoBack()){web.goBack();return;}
         new AlertDialog.Builder(this).setTitle("Stop Pastina Shell?").setMessage("This ends the local server and any active generations.")
           .setPositiveButton("Stop and exit",(d,w)->{
-              closing=true;PocketTts.get(this).stop();status("Stopping Pastina Shell…");
+              closing=true;stopService(new Intent(this,AwayService.class));PocketTts.get(this).stop();status("Stopping Pastina Shell…");
               worker.execute(()->{
                   Process p=Engine.child;
                   if(p!=null){
@@ -603,7 +606,11 @@ public class Main extends Activity {
         if(chooser!=null)chooser.onReceiveValue(null);
         if(bridge!=null)bridge.invalidate();
         if(web!=null)web.destroy();
-        access.replies.close();
+        serverLogHandler.removeCallbacks(serverLogWatcher);
+        if(access.replies.host==this){
+            if(!closing&&AwayService.running)new Access(getApplicationContext());
+            else access.replies.close();
+        }
         super.onDestroy();
     }
 }

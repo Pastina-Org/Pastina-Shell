@@ -12,6 +12,8 @@
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+ <uses-permission android:name="android.permission.WAKE_LOCK"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
  <uses-feature android:name="android.hardware.camera" android:required="false"/>
  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
@@ -19,6 +21,9 @@
  <application android:label="Pastina Shell" android:icon="@drawable/pastina" android:extractNativeLibs="true" android:allowBackup="false" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.NoActionBar">
   <provider android:name="local.marinara.standalone.BackupUpload" android:authorities="local.pastina.shell.backup" android:exported="false" android:grantUriPermissions="true"/>
   <receiver android:name="local.marinara.standalone.MessageActions" android:exported="false"/>
+  <service android:name="local.marinara.standalone.AwayService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+   <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled on-device Marinara chat server scheduling autonomous conversations and delivering local replies"/>
+  </service>
   <service android:name="local.marinara.standalone.CallService" android:exported="false" android:foregroundServiceType="microphone|mediaPlayback"/>
   <service android:name="local.marinara.standalone.Screen" android:exported="false" android:foregroundServiceType="mediaProjection"/>
   <activity android:label="Pastina Shell" android:name="local.marinara.standalone.Main" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|uiMode" android:windowSoftInputMode="adjustResize">

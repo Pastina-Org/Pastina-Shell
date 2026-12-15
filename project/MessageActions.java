@@ -26,7 +26,7 @@ public class MessageActions extends BroadcastReceiver {
     }
 
     PendingIntent button(String action,String id,boolean input){
-        Main host=alerts.host;
+        Context host=alerts.context;
         Intent intent=new Intent(host,MessageActions.class).setAction(action)
             .setData(android.net.Uri.parse("pastina-message:"+id));
         int flags=input?(Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0)|PendingIntent.FLAG_ONE_SHOT:PendingIntent.FLAG_IMMUTABLE;
@@ -41,6 +41,7 @@ public class MessageActions extends BroadcastReceiver {
         String id=UUID.randomUUID().toString();
         targets.put(id,chat);
         builder.addAction(new Notification.Action.Builder(null,"Mute",button("mute",id,false)).build());
+        if(alerts.host==null)return;
         ReplyAlerts.Reply event=alerts.latest.get(tag);
         if(event!=null&&event.conversation)
             builder.addAction(new Notification.Action.Builder(null,"Block",button("disable",id,false)).build());
@@ -73,7 +74,7 @@ public class MessageActions extends BroadcastReceiver {
     void resetDebug(){debugChat=null;alerts.access.manager.cancel(DEBUG);}
     void debug(String status){
         if(debugChat==null||!alerts.access.enabled(3))return;
-        Notification.Builder b=new Notification.Builder(alerts.host,alerts.access.otherChannel())
+        Notification.Builder b=new Notification.Builder(alerts.context,alerts.access.otherChannel())
             .setSmallIcon(android.R.drawable.stat_notify_chat).setContentTitle("Autonomous message test")
             .setContentText(status).setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PRIVATE);
         for(String name:new String[]{"UI","Server","Stop"})
@@ -91,7 +92,7 @@ public class MessageActions extends BroadcastReceiver {
                 ReplyAlerts.Reply event=alerts.latest.get(PREFIX+target);
                 alerts.chats.mute(target,event==null?"Chat":event.name,alerts.access.prefs.getInt("duration",1));
                 targets.remove(id);
-            }else if(alerts.host.web!=null&&alerts.host.local(alerts.host.web.getUrl()))
+            }else if(alerts.host!=null&&alerts.host.web!=null&&alerts.host.local(alerts.host.web.getUrl()))
                 alerts.host.web.evaluateJavascript("window.__pastinaDisable?.("+JSONObject.quote(target)+")",null);
             return;
         }
@@ -99,7 +100,7 @@ public class MessageActions extends BroadcastReceiver {
         if(chat==null||(!reply&&!id.equals(debugName)))return;
         if("Stop".equals(action)){resetDebug();return;}
         if(reply&&(!alerts.detailed()||text.isEmpty()))return;
-        if(job!=null||alerts.host.web==null||!alerts.host.local(alerts.host.web.getUrl())){
+        if(job!=null||alerts.host==null||alerts.host.web==null||!alerts.host.local(alerts.host.web.getUrl())){
             if(reply)alerts.access.notifyUser("Reply not sent. Open Marinara.",PREFIX+chat);
             else debug("Busy. Try again later.");
             return;
