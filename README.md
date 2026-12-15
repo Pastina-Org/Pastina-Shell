@@ -66,7 +66,7 @@ Only import projects you trust. Matching releases restore client, server and sha
 
 ## Updates and developer tools
 
-Pastina checks for stable Marinara releases on normal startup. Tap **Skip this update check** during the countdown to keep the installed version once. Imports skip the first check. Updates can replace source edits. Save a copy before updating, or use **Dock settings → Skip updates on startup** while working. Update the Android app itself through GitHub Releases.
+Pastina checks for stable Marinara releases on normal startup. Tap **Skip this update check** during the countdown to keep the installed version once. Imports skip the first check. Updates can replace source edits. Save a copy before updating, or use **Dock settings → Skip updates on startup** while working. Pastina checks GitHub Releases when it opens and offers newer signed APKs. Choose **Open GitHub** to download and install the APK yourself. To use the built-in installer, enable **Allow Pastina to download and open APK updates** in Dock settings, tap Apply, then choose **Use Pastina** when offered. Automatic downloads are a separate opt-in. Android still asks you to approve installation. Hidden Pastina developer tools can switch between stable and signed development builds.
 
 - **Restart Marinara** restarts the server and reloads the interface.
 - **Build and restart → Restart With Rebuild** applies server and shared source edits.
@@ -90,6 +90,17 @@ bash build.sh
 The first build downloads pinned Android build tools, Android API 35 and the Eclipse Java compiler. The script checks SHA-256 hashes, extracts the runtime parts, compiles the Java source, packages resources and the WebView bridge, and signs and verifies the APK. Find the APK and checksum in **out/**.
 
 On first use, the script generates a private signing key and password under **.signing/**. Back up both files privately. Reuse the same pair for every update. A locally signed build needs its own matching signature for upgrades. Never commit the signing directory.
+
+### Development builds and in-app updates
+
+The `dev` branch is the development line. To publish its current signed test build, open **Actions → Development APK**, select the `dev` branch, and run the workflow. It replaces the `dev-latest` prerelease with the current APK and SHA-256 file. The app's hidden Pastina developer tools can select Development builds and install that release.
+
+The workflow requires two repository Actions secrets containing the signing key used by the installed APK:
+
+- `PASTINA_SIGNING_KEY_BASE64`: Base64 encoding of `.signing/signing.p12`.
+- `PASTINA_SIGNING_KEY_PASSWORD`: the contents of `.signing/password`.
+
+Never add either value to the repository. A different key cannot update an existing installation. Dev APK version codes increase with workflow runs; set each stable release's version code above the highest dev build before publishing it. In-app release checks require this repository to be public.
 
 ### Project layout
 

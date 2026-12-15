@@ -21,14 +21,17 @@ public final class BackupUpload extends ContentProvider {
         if(stale!=null)for(File f:stale)f.delete();
         return true;
     }
-    public String getType(Uri uri){return "application/zip";}
+    public String getType(Uri uri){
+        File file=active.get(uri);
+        return file!=null&&file.getName().toLowerCase(Locale.ROOT).endsWith(".apk")?"application/vnd.android.package-archive":"application/zip";
+    }
     public Cursor query(Uri uri,String[] fields,String where,String[] args,String order){
         String[] keys=fields==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:fields;
         MatrixCursor rows=new MatrixCursor(keys);
         File file=active.get(uri);
         if(file!=null){
             MatrixCursor.RowBuilder row=rows.newRow();
-            for(String key:keys)row.add(OpenableColumns.DISPLAY_NAME.equals(key)?NAME:OpenableColumns.SIZE.equals(key)?Long.valueOf(file.length()):null);
+            for(String key:keys)row.add(OpenableColumns.DISPLAY_NAME.equals(key)?(file.getName().toLowerCase(Locale.ROOT).endsWith(".apk")?file.getName():NAME):OpenableColumns.SIZE.equals(key)?Long.valueOf(file.length()):null);
         }
         return rows;
     }
@@ -40,6 +43,12 @@ public final class BackupUpload extends ContentProvider {
     public Uri insert(Uri u,ContentValues v){throw new UnsupportedOperationException();}
     public int delete(Uri u,String s,String[] a){throw new UnsupportedOperationException();}
     public int update(Uri u,ContentValues v,String s,String[] a){throw new UnsupportedOperationException();}
+    static Uri publishApk(Main host,File file){
+        Uri uri=Uri.parse("content://"+host.getPackageName()+".backup/"+UUID.randomUUID()+"/"+file.getName());
+        active.put(uri,file);
+        new Handler(Looper.getMainLooper()).postDelayed(()->discard(uri),1200000L);
+        return uri;
+    }
     static void discard(Uri uri){
         File f=active.remove(uri);if(f!=null)f.delete();
     }

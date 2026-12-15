@@ -77,7 +77,7 @@ public class Main extends Activity {
         access=new Access(this);
         voiceMenu=new VoiceMenu(this);
         PocketTts.get(this).resume();
-        vault=new Vault(this);repo=new RepoImport(this);zipPassword=new ZipPassword(this);
+        vault=new Vault(this);repo=new RepoImport(this);zipPassword=new ZipPassword(this);appUpdates=new AppUpdates(this);
         if(repo.pending.exists()){
             status("Recovering interrupted import…");
             worker.execute(()->{try{Engine.stop();repo.rollback();Engine.remove(repo.work);runOnUiThread(this::initial);}
@@ -87,7 +87,17 @@ public class Main extends Activity {
     Vault vault;
     ZipPassword zipPassword;
     RepoImport repo;
+    AppUpdates appUpdates;
+    boolean pastinaUpdateCheckStarted;
     void initial(){
+        if(!pastinaUpdateCheckStarted){
+            pastinaUpdateCheckStarted=true;
+            appUpdates.checkBeforeStart(this::initialAfterUpdateCheck);
+            return;
+        }
+        initialAfterUpdateCheck();
+    }
+    void initialAfterUpdateCheck(){
         if(!new File(getFilesDir(),"engine").exists()&&!new File(getFilesDir(),"previous").exists()&&!new File(getFilesDir(),"data").exists())repo.first();
         else start();
     }
@@ -467,6 +477,7 @@ public class Main extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(appUpdates!=null&&appUpdates.activityResult(request))return;
         if(request==75){
             if(result==RESULT_OK&&data!=null&&data.getData()!=null)new ImportPages(this,repo).save(data.getData());
             return;
