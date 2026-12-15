@@ -120,7 +120,16 @@ final class Bridge {
     @JavascriptInterface public void generationResult(String k,String id,boolean reply,String chat,String error){
         run(k,()->owner.access.replies.actions.finish(id,reply,chat,error));
     }
-    @JavascriptInterface public void replyPreferences(String k,boolean conversation,boolean generation){
+    @JavascriptInterface public void replyPreferences(String k,boolean conversation,boolean generation,boolean streaming){
+        if(valid(k)){
+            java.io.File marker=new java.io.File(owner.getFilesDir(),"pastina-no-stream");
+            try{
+                if(streaming)java.nio.file.Files.deleteIfExists(marker.toPath());
+                else marker.createNewFile();
+            }catch(java.io.IOException e){
+                android.util.Log.w("Pastina","Could not sync streaming preference",e);
+            }
+        }
         run(k,()->owner.access.prefs.edit().putBoolean("conversationMobile",conversation)
             .putBoolean("generationMobile",generation).apply());
     }

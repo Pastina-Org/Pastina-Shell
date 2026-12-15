@@ -58,6 +58,11 @@ if(require('node:worker_threads').isMainThread && process.env.APP_READY){
    app.addHook("onClose",async()=>watcher.close());
   }catch{}
  };
+ globalThis[Symbol.for("pastina.away.streaming")]=()=>
+  !fs.existsSync(path.join(path.dirname(process.env.APP_READY),"pastina-no-stream"));
+ globalThis[Symbol.for("pastina.away.stage")]=(stage,input,text)=>{
+  if(input.autonomous)awayLog((originScope.getStore()||"UI")+" "+stage+" streaming="+input.streaming+" visibleChars="+text.trim().length);
+ };
  const whisper=require('./whisper.cjs')(process.cwd());
  console.log('[Pastina] Local Whisper WASM '+(whisper?'available':'unavailable'));
  const {pathToFileURL}=require('node:url');
@@ -106,13 +111,18 @@ if(require('node:worker_threads').isMainThread && process.env.APP_READY){
     const declaration='const generateAutonomousMessage =';
     const wrap='const generateAutonomousMessage = (...args) => globalThis[Symbol.for("pastina.away.run")](pastinaGenerateAutonomousMessage,args);\n';
     awayLog('server scheduler diagnostics connected');
-    return {...result,source:code.replace(declaration,wrap+'const pastinaGenerateAutonomousMessage =').replace(marker,()=>install+marker)};
+    const scheduler=code.replace(/(url:\s*["']\/api\/generate["'][^;]*?streaming:\s*)false\b/,(_,prefix)=>
+     prefix+'globalThis[Symbol.for("pastina.away.streaming")]()');
+    awayLog(scheduler===code?"scheduler streaming override unavailable":"scheduler follows UI streaming preference");
+    return {...result,source:scheduler.replace(declaration,wrap+'const pastinaGenerateAutonomousMessage =').replace(marker,()=>install+marker)};
    }
    if(url.endsWith('/routes/generate.routes.js')&&result.source!=null){
     const code=Buffer.from(result.source).toString('utf8');
     const hook=/publishReplyPushNotification\s*\(\s*app\.db,/;
     console.log('[Pastina] Reply notifications:',hook.test(code)?'connected':'unsupported engine version');
-    return {...result,source:code.replace(hook,match=>
+    const instrumented=code.replace("const inlineThinking = extractLeadingThinkingBlocks(fullResponse,",match=>
+     'globalThis[Symbol.for("pastina.away.stage")]("before processing",input,fullResponse);'+match);
+    return {...result,source:instrumented.replace(hook,match=>
      "globalThis[Symbol.for('pastina.reply')]?.(input,savedMsg,charInfo.find(c=>c.id===targetCharId),chatMode);"+match)};
    }
    if(!url.endsWith(sandboxFile)&&!url.endsWith(commandsFile))return result;

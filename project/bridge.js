@@ -44,7 +44,7 @@
  function mirrorAlerts(raw){
   try{
    const state=JSON.parse(raw)?.state;
-   if(state)api.replyPreferences(key,!!state.conversationMobileNotifications,!!state.generationMobileNotifications);
+   if(state)api.replyPreferences(key,!!state.conversationMobileNotifications,!!state.generationMobileNotifications,state.enableStreaming??true);
   }catch{}
  }
  const saveSetting=Storage.prototype.setItem;
