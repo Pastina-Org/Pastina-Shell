@@ -15,7 +15,7 @@ import java.util.regex.*;
 
 final class AppUpdates {
     static final int REQUEST_INSTALL=91,REQUEST_SOURCE=92;
-    static final String REPO="jaymangii/Pastina-Shell";
+    static final String REPO="Pastina-Org/Pastina-Shell";
     final Main host;
     File pendingApk;
     Runnable pendingContinue;
