@@ -95,6 +95,15 @@ final class ReplyAlerts {
         File dir=context.getFilesDir();
         observer=new FileObserver(dir.getPath(),FileObserver.MOVED_TO){
             public void onEvent(int event,String path){
+                if("notification-result".equals(path)){
+                    File result=new File(dir,path);
+                    try{
+                        JSONObject status=new JSONObject(Engine.read(result));
+                        String id=status.getString("id"),error=status.getString("error");
+                        handler.post(()->actions.finishAction(id,error));
+                    }catch(Exception ignored){}finally{result.delete();}
+                    return;
+                }
                 if("debug-result".equals(path)){
                     File result=new File(dir,path);
                     try{

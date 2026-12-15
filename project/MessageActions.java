@@ -13,6 +13,7 @@ public class MessageActions extends BroadcastReceiver {
     static final String PREFIX="marinara-chat-";
     final Map<String,String> targets=new HashMap<>();
     String debugChat,debugName,job,uiTest;
+    String actionJob,actionChat,actionTarget,actionType;
     ReplyAlerts alerts;
 
     public MessageActions(){}
@@ -41,7 +42,6 @@ public class MessageActions extends BroadcastReceiver {
         String id=UUID.randomUUID().toString();
         targets.put(id,chat);
         builder.addAction(new Notification.Action.Builder(null,"Mute",button("mute",id,false)).build());
-        if(alerts.host==null)return;
         ReplyAlerts.Reply event=alerts.latest.get(tag);
         if(event!=null&&event.conversation)
             builder.addAction(new Notification.Action.Builder(null,"Block",button("disable",id,false)).build());
@@ -84,33 +84,32 @@ public class MessageActions extends BroadcastReceiver {
     void dispatch(Intent intent,String text){
         if(!alerts.access.enabled(3)||intent.getData()==null)return;
         String id=intent.getData().getSchemeSpecificPart(),action=intent.getAction();
-        boolean reply="reply".equals(action);
-        if("mute".equals(action)||"disable".equals(action)){
-            String target=targets.get(id);
-            if(target==null||!alerts.detailed())return;
-            if("mute".equals(action)){
-                ReplyAlerts.Reply event=alerts.latest.get(PREFIX+target);
-                alerts.chats.mute(target,event==null?"Chat":event.name,alerts.access.prefs.getInt("duration",1));
-                targets.remove(id);
-            }else if(alerts.host!=null&&alerts.host.web!=null&&alerts.host.local(alerts.host.web.getUrl()))
-                alerts.host.web.evaluateJavascript("window.__pastinaDisable?.("+JSONObject.quote(target)+")",null);
+        if("reply".equals(action)||"disable".equals(action)){
+            String chat=targets.get(id);
+            if(chat!=null&&alerts.detailed()&&(!"reply".equals(action)||!text.isEmpty()))
+                sendAction(id,chat,action,text);
             return;
         }
-        String chat=reply?targets.remove(id):debugChat;
-        if(chat==null||(!reply&&!id.equals(debugName)))return;
+        if("mute".equals(action)){
+            String target=targets.get(id);
+            if(target==null||!alerts.detailed())return;
+            ReplyAlerts.Reply event=alerts.latest.get(PREFIX+target);
+            alerts.chats.mute(target,event==null?"Chat":event.name,alerts.access.prefs.getInt("duration",1));
+            targets.remove(id);
+            return;
+        }
+        String chat=debugChat;
+        if(chat==null||!id.equals(debugName))return;
         if("Stop".equals(action)){resetDebug();return;}
-        if(reply&&(!alerts.detailed()||text.isEmpty()))return;
         if(job!=null||alerts.host==null||alerts.host.web==null||!alerts.host.local(alerts.host.web.getUrl())){
-            if(reply)alerts.access.notifyUser("Reply not sent. Open Marinara.",PREFIX+chat);
-            else debug("Busy. Try again later.");
+            debug("Busy. Try again later.");
             return;
         }
         if("UI".equals(action))uiTest=PREFIX+chat;
         job=UUID.randomUUID().toString();
         String request=job;
-        if(reply)alerts.access.manager.cancel(PREFIX+chat,1);
-        else debug(action+" · Generating…");
-        alerts.handler.postDelayed(()->finish(request,reply,chat,"Timed out. Check chat before retrying."),180000);
+        debug(action+" · Generating…");
+        alerts.handler.postDelayed(()->finish(request,false,chat,"Timed out. Check chat before retrying."),180000);
         if("Server".equals(action)){
             try{
                 File home=alerts.host.getFilesDir();
@@ -122,6 +121,44 @@ public class MessageActions extends BroadcastReceiver {
         }
         alerts.host.web.evaluateJavascript("window.__pastinaGenerate?.("+JSONObject.quote(request)+","+JSONObject.quote(chat)+","+JSONObject.quote(text)+")",null);
     }
+    void sendAction(String target,String chat,String type,String text){
+        if(actionJob!=null){
+            alerts.access.toastMessage("A notification action is already running.");
+            return;
+        }
+        actionJob=UUID.randomUUID().toString();
+        actionChat=chat;
+        actionTarget=target;
+        actionType=type;
+        String request=actionJob;
+        alerts.handler.postDelayed(()->finishAction(request,"Action timed out. Check the chat before retrying."),180000);
+        alerts.worker.execute(()->{
+            try{
+                JSONObject command=new JSONObject().put("id",request).put("chat",chat).put("action",type).put("text",text);
+                Engine.sendCommand("notification "+command);
+            }catch(Exception e){
+                alerts.handler.post(()->finishAction(request,"Could not reach the Marinara server."));
+            }
+        });
+    }
+
+    void finishAction(String id,String error){
+        if(!id.equals(actionJob))return;
+        String tag=PREFIX+actionChat;
+        if(error.isEmpty()){
+            if(targets.remove(actionTarget)!=null)alerts.access.manager.cancel(tag,1);
+            if("disable".equals(actionType))alerts.access.toastMessage("Autonomous messages disabled for this chat.");
+            if(alerts.host!=null&&alerts.host.web!=null&&alerts.host.local(alerts.host.web.getUrl()))
+                alerts.host.web.evaluateJavascript("window.__pastinaRefresh?.()",null);
+        }else{
+            alerts.access.notifyUser(error,"notification-action");
+        }
+        actionJob=null;
+        actionChat=null;
+        actionTarget=null;
+        actionType=null;
+    }
+
     void finish(String id,boolean reply,String chat,String error){
         if(!id.equals(job))return;
         uiTest=null;

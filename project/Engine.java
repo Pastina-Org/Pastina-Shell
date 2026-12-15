@@ -188,11 +188,14 @@ final class Engine {
         File part=new File(home,"update.part");
         if(part.exists())part.delete();
     }
-    static synchronized void toggle(boolean on) throws IOException{
+    static synchronized void sendCommand(String command) throws IOException{
         if(child==null||!child.isAlive())throw new IOException();
         OutputStream pipe=child.getOutputStream();
-        pipe.write((on?"enable\n":"disable\n").getBytes("UTF-8"));
+        pipe.write((command+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         pipe.flush();
+    }
+    static synchronized void toggle(boolean on) throws IOException{
+        sendCommand(on?"enable":"disable");
         bash=on;
     }
     static void registerLlama(Context c,File home,String lib) throws Exception{

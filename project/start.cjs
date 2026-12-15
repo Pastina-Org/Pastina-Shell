@@ -148,7 +148,63 @@ if(require('node:worker_threads').isMainThread && process.env.APP_READY){
   }
  }
  const lines=require('node:readline').createInterface({input:process.stdin});
- lines.on('line',toggle);
+ async function notificationAction(line){
+  let command;
+  try{command=JSON.parse(line)}catch{return}
+  const {id,chat,action,text}=command||{};
+  if(typeof id!=="string"||!(/^[a-f0-9-]{36}$/).test(id)||typeof chat!=="string"||!(/^[A-Za-z0-9_-]{1,128}$/).test(chat))return;
+  if(action!=="reply"&&action!=="disable")return;
+  if(action==="reply"&&(typeof text!=="string"||!text.trim()))return;
+  let error="Could not confirm the action. Check the chat before retrying.";
+  try{
+   const disable=action==="disable";
+   const route=disable?"/chats/"+encodeURIComponent(chat)+"/metadata":"/generate";
+   const body=disable?{autonomousMessages:false}:{
+    chatId:chat,connectionId:null,streaming:globalThis[Symbol.for("pastina.away.streaming")](),
+    userMessage:text,submissionId:id
+   };
+   const response=await fetch("http://127.0.0.1:"+process.env.PORT+"/api"+route,{
+    method:disable?"PATCH":"POST",
+    redirect:"error",
+    signal:AbortSignal.timeout(disable?10000:175000),
+    headers:{"Content-Type":"application/json","x-marinara-csrf":"1","x-marinara-android-secret":process.env.MARINARA_ANDROID_SECRET},
+    body:JSON.stringify(body)
+   });
+   if(response.ok&&disable){
+    const updated=await response.json();
+    const metadata=typeof updated.metadata==="string"?JSON.parse(updated.metadata):updated.metadata;
+    if(metadata?.autonomousMessages===false)error="";
+   }else if(response.ok){
+    let buffer="",saved=false,failed=false;
+    for await(const chunk of response.body.pipeThrough(new TextDecoderStream())){
+     buffer+=chunk;
+     const entries=buffer.split("\n");
+     buffer=entries.pop();
+     for(const entry of entries){
+      if(!entry.startsWith("data:"))continue;
+      const data=entry.slice(5).trim();
+      if(!data||data==="[DONE]")continue;
+      const event=JSON.parse(data);
+      if(event.type==="message_saved"&&event.data?.role==="user")error="Your message was saved. Open the chat to check the reply.";
+      if(event.type==="message_saved"&&event.data?.role==="assistant"||event.type==="done"&&event.data?.messageId)saved=true;
+      if(event.type==="error"||event.type==="generation_discarded")failed=true;
+     }
+    }
+    if(saved&&!failed)error="";
+   }else{
+    await response.body?.cancel();
+   }
+  }catch{}
+  const result=path.join(path.dirname(process.env.APP_READY),"notification-result");
+  try{
+   fs.writeFileSync(result+".tmp",JSON.stringify({id,error}));
+   fs.renameSync(result+".tmp",result);
+  }catch{}
+ }
+ lines.on("line",line=>{
+  if(line.startsWith("notification "))void notificationAction(line.slice("notification ".length));
+  else toggle(line);
+ });
  lines.on('close',()=>{toggle('disable');process.kill(process.pid,'SIGTERM')});
  const key=Buffer.from(process.env.MARINARA_ANDROID_SECRET,'hex');
  const sign=value=>crypto.createHmac('sha256',key).update(value).digest('hex');

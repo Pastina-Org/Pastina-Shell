@@ -19,7 +19,18 @@ final class AppUpdates {
     final Main host;
     File pendingApk;
     Runnable pendingContinue;
-    AppUpdates(Main host){this.host=host;}
+    AppUpdates(Main host){
+        this.host=host;
+        int version=installedVersion();
+        File directory=new File(host.getCacheDir(),"app-updates");
+        File[] downloads=directory.listFiles();
+        if(downloads==null)return;
+        Pattern filename=Pattern.compile("Pastina-Shell-(\\d{1,10})\\.apk");
+        for(File download:downloads){
+            Matcher match=filename.matcher(download.getName());
+            if(match.matches()&&Long.parseLong(match.group(1))<=version)download.delete();
+        }
+    }
     interface Result{void done(Release release);}
     static final class Release{
         final String name,page,apk,checksum;
