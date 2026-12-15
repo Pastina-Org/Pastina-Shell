@@ -66,12 +66,12 @@ final class ImportPages {
         LinearLayout box=host.panel("Termux ZIP","");
         host.action(box,"Import ZIP",this::picker);
         host.action(box,"Download Bash script",()->host.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain").putExtra(Intent.EXTRA_TITLE,"pastina-export.sh"),75));
+            .addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain").putExtra(Intent.EXTRA_TITLE,"pastina-export.txt"),75));
         paragraph(box,"Stop Marinara first. These steps assume your project is in ~/Marinara-Engine and uses its default data folder. The ZIP includes private data. Keep it somewhere safe.",false);
         paragraph(box,"1. In Termux, allow access to Downloads. Accept the Android prompt.",false);
         paragraph(box,commands[0],true);
-        paragraph(box,"2. If you downloaded the script, save it in Downloads as pastina-export.sh and run this command. The script handles the remaining steps. Otherwise continue manually in this same Termux session.",false);
-        paragraph(box,"bash \"$HOME/storage/downloads/pastina-export.sh\"",true);
+        paragraph(box,"2. If you downloaded the script, save it in Downloads as pastina-export.txt. Run it directly with Bash. No renaming is needed. The script handles the remaining steps. Otherwise continue manually in this same Termux session.",false);
+        paragraph(box,"bash \"$HOME/storage/downloads/pastina-export.txt\"",true);
         String[] labels={"Install the ZIP tool.","Create the archive. Pastina supplies fresh dependencies and compiled files.","Create the destination in Downloads.","Copy the ZIP into that folder. This replaces any previous marinara-repo.zip."};
         for(int i=1;i<commands.length;i++){
             paragraph(box,(i+2)+". "+labels[i-1],false);

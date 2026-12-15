@@ -25,7 +25,7 @@ termux-setup-storage
 If you saved the script in Downloads, run it now and skip the remaining manual commands.
 
 ```bash
-bash "$HOME/storage/downloads/pastina-export.sh"
+bash "$HOME/storage/downloads/pastina-export.txt"
 ```
 
 For manual export, install ZIP support.
@@ -60,3 +60,9 @@ Pastina compares the project with the engine bundled in the APK. A matching vers
 Keep copies of custom dependencies, generated files and edits outside supported source folders. If the summary offers only data and you need source, cancel before replacing anything.
 
 The first start after import skips one engine update. Before the next start, save your edits separately or [pause engine updates](../UPGRADING.md). Check chats, connections and custom changes before retiring the original installation.
+
+## If imported source fails to start
+
+Pastina checks the server schema exports before switching installations. If a referenced source file is missing, or the imported build fails to start, select **Retry with another ZIP** to choose a corrected archive. With recognized data in a matching version, **Build from clean source** rebuilds bundled Marinara and restores the archived data. Custom source files remain in the original ZIP. Keep it if you need to recover those changes.
+
+Termux can run the downloaded text file directly. If Android added another extension or a number, use the exact saved filename in the Bash command.

@@ -273,7 +273,14 @@ public class Main extends Activity {
                         Engine.launch(getApplicationContext());
                         java.nio.file.Files.delete(repo.pending.toPath());
                     }catch(Exception failure){
-                        Engine.stop();repo.rollback();Engine.rebuildRequested=false;
+                        Engine.stop();repo.rollback();Engine.rebuildRequested=Engine.clientRequested=false;
+                        if(repo.sourceZip!=null&&!repo.cleanImport&&repo.sourceZip.isFile()){
+                            String detail=String.valueOf(failure.getMessage());
+                            int missing=detail.indexOf("Cannot find module");
+                            if(missing>=0)detail=detail.substring(missing).split("\\n",2)[0];
+                            repo.offerRepair(detail);
+                            return;
+                        }
                         throw new IOException("Import failed. Previous installation restored. "+failure.getMessage(),failure);
                     }
                     Engine.notice="";
@@ -291,6 +298,10 @@ public class Main extends Activity {
                         if(ok){
                             open();
                             if(imported&&!isFinishing()&&!isDestroyed()){
+                                if(repo.cleanImport){
+                                    new AlertDialog.Builder(this).setTitle("Data restored").setMessage("Marinara started with clean source and your imported data. Your edits remain in the original ZIP. Updates were skipped for this launch.").setPositiveButton("OK",null).show();
+                                    return;
+                                }
                                 boolean updatesOff=getSharedPreferences("app",0).getBoolean("skip",false);
                                 new AlertDialog.Builder(this).setTitle("Marinara imported")
                                     .setMessage("Pastina skipped the update for this launch to protect any edits in your ZIP. "+

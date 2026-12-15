@@ -48,7 +48,7 @@ final class RepoImport {
         h.status("Reading archive…");
         Main.worker.execute(()->{
             try{
-                Engine.stop();rollback();Engine.remove(work);Files.createDirectories(work.toPath());
+                sourceZip=null;cleanImport=false;Engine.stop();rollback();Engine.remove(work);Files.createDirectories(work.toPath());
                 try(InputStream in=h.getContentResolver().openInputStream(uri)){copy(in,archive,-1,-1);}
                 try(ZipFile zip=new ZipFile(archive)){
                     if(zip.isEncrypted()){h.runOnUiThread(this::password);return;}
@@ -139,6 +139,36 @@ final class RepoImport {
                 }).show());
         }
     }
+    File sourceZip;
+    String sourceRoot,sourceData;
+    boolean cleanImport;
+    void offerRepair(String reason){
+        h.runOnUiThread(()->{
+            if(h.isFinishing()||h.isDestroyed())return;
+            h.starting=false;
+            h.recovering=true;
+            h.failure=reason;
+            LinearLayout box=h.panel("Marinara source could not start",reason+"\n\nA custom edit may refer to a file missing from the ZIP. You can fix the project and choose another ZIP. Your original ZIP is unchanged.");
+            h.action(box,"Retry with another ZIP",()->new ImportPages(h,this).picker());
+            if(sourceData!=null)h.action(box,"Build from clean source",()->new AlertDialog.Builder(h)
+                .setTitle("Use the bundled Marinara source?")
+                .setMessage("Replace the current engine with a clean rebuild and restore the data from your ZIP. Any custom source edits will stay in the ZIP. Features that depend on them may be unavailable.")
+                .setNegativeButton("Cancel",null)
+                .setPositiveButton("Build and restore",(d,w)->{
+                    h.status("Preparing clean Marinara source…");
+                    Main.worker.execute(()->{
+                        try{
+                            Engine.remove(stage);
+                            Engine.remove(new File(work,"data"));
+                            Engine.install(h,stage);
+                            cleanImport=true;
+                            extract(sourceZip,sourceRoot,sourceData,false);
+                        }catch(Exception e){fail(e);}
+                    });
+                }).show());
+            h.action(box,"Cancel import",()->Main.worker.execute(()->fail(new IOException("Cancelled."))));
+        });
+    }
     void extract(File file,String root,String data,boolean source)throws Exception{
         File storage=new File(work,"data");
         String[] parts={"packages/client/src/","packages/shared/src/","packages/server/src/"};
@@ -171,14 +201,28 @@ final class RepoImport {
             }
         }
         if(data!=null&&(!storage.isDirectory()||(!new File(storage,"storage").isDirectory()&&!new File(storage,"marinara.db").exists())))throw new IOException("No recognized storage folder or marinara.db. Existing data kept.");
-        Files.delete(file.toPath());
+        if(source){
+            sourceZip=file;sourceRoot=root;sourceData=data;
+            File schema=new File(stage,"packages/server/src/db/schema");
+            File index=new File(schema,"index.ts");
+            if(index.isFile()){
+                java.util.regex.Matcher exports=java.util.regex.Pattern.compile("(?m)^\\s*export\\s*[*]\\s*from\\s*['\"]\\./([a-zA-Z0-9_-]+)[.]js['\"]").matcher(Engine.read(index));
+                while(exports.find()){
+                    String name=exports.group(1)+".ts";
+                    if(!new File(schema,name).isFile()){
+                        offerRepair("Missing file: packages/server/src/db/schema/"+name+"\nReferenced by schema/index.ts.");
+                        return;
+                    }
+                }
+            }
+        }else Files.delete(file.toPath());
         Files.write(pending.toPath(),(data==null?"engine":"engine,data").getBytes("UTF-8"));
         for(String n:Engine.read(pending).split(",")){
             File current=new File(home,n);
             if(current.exists())move(current,new File(work,"old-"+n));
             move(new File(work,n),current);
         }
-        Engine.rebuildRequested=Engine.clientRequested=source;
+        Engine.rebuildRequested=Engine.clientRequested=source||cleanImport;
         Engine.skipOnce=true;
         h.runOnUiThread(h::start);
     }
