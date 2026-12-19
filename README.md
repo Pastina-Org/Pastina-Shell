@@ -59,20 +59,16 @@ Android can suspend or end background processes. Away messages need a running se
 ## Backups and recovery
 
 - **Marinara backup** works for routine transfers. Restore it through Marinara. You may need to re-enter API keys.
-- **Developer tools → Backups → Export full Marinara ZIP** pauses the server, saves an encrypted recovery archive and restarts. Keep the generated password separately. Pastina can read the password from the saved text file.
 - **Pre-Bash backups** are verified Marinara backups created before Professor Mari receives shell access. Pastina keeps two. Select an exported backup directly in Marinara’s importer and enter the password when Pastina prompts.
 - **Restore from ZIP** on the recovery screen accepts Pastina recovery archives and supported full Termux or PC project folders. Use a full folder when you need source edits or a large restore times out. Stop the original server before copying. The import wizard includes Termux commands and a downloadable script. Transfer private data securely.
 
 Only import projects you trust. Matching releases restore client, server and shared source and rebuild with Android dependencies. Older projects can import recognized data only. Newer versions require a compatible Pastina release. Keep a separate copy of external data, custom dependencies, generated files and edits outside the supported source folders. A restore can replace existing data.
 
-## Updates and developer tools
+## Updates
 
-Pastina checks for stable Marinara releases on normal startup. Tap **Skip this update check** during the countdown to keep the installed version once. Imports skip the first check. Updates can replace source edits. Save a copy before updating, or use **Dock settings → Skip updates on startup** while working. Pastina checks GitHub Releases when it opens and offers newer signed APKs. Choose **Open GitHub** to download and install the APK yourself. To use the built-in installer, enable **Allow Pastina to download and open APK updates** in Dock settings, tap Apply, then choose **Use Pastina** when offered. Automatic downloads are a separate opt-in. Android still asks you to approve installation. Hidden Pastina developer tools can switch between stable and signed development builds.
+Pastina checks for stable Marinara releases on normal startup. Tap **Skip this update check** during the countdown to keep the installed version once. Imports skip the first check. Updates can replace source edits. Save a copy before updating, or use **Dock settings → Skip updates on startup** while working. Pastina checks GitHub Releases when it opens and offers newer signed APKs. Choose **Open GitHub** to download and install the APK yourself. To use the built-in installer, enable **Allow Pastina to download and open APK updates** in Dock settings, tap Apply, then choose **Use Pastina** when offered. Automatic downloads are a separate opt-in. Android still asks you to approve installation.
 
-- **Restart Marinara** restarts the server and reloads the interface.
-- **Build and restart → Restart With Rebuild** applies server and shared source edits.
-- **Build and restart → Recompile, Rebuild, and Restart** also compiles React and TypeScript interface edits. It reuses the installed stylesheets.
-- **Bash console** opens a local shell. Professor Mari’s Bash access is a separate opt-in permission that resets on server restart. Commands can change private files, read saved keys and send data over the network. Review commands before granting access.
+Professor Mari’s optional Bash access resets on server restart. Commands can change private files, read saved keys and send data over the network. Review commands before granting access.
 
 ## Build the APK from source
 
@@ -91,17 +87,6 @@ bash build.sh
 The first build downloads pinned Android build tools, Android API 35 and the Eclipse Java compiler. The script checks SHA-256 hashes, extracts the runtime parts, compiles the Java source, packages resources and the WebView bridge, and signs and verifies the APK. Find the APK and checksum in **out/**.
 
 On first use, the script generates a private signing key and password under **.signing/**. Back up both files privately. Reuse the same pair for every update. A locally signed build needs its own matching signature for upgrades. Never commit the signing directory.
-
-### Development builds and in-app updates
-
-The `dev` branch is the development line. To publish its current signed test build, open **Actions → Development APK**, select the `dev` branch, and run the workflow. It replaces the `dev-latest` prerelease with the current APK and SHA-256 file. The app's hidden Pastina developer tools can select Development builds and install that release.
-
-The workflow requires two repository Actions secrets containing the signing key used by the installed APK:
-
-- `PASTINA_SIGNING_KEY_BASE64`: Base64 encoding of `.signing/signing.p12`.
-- `PASTINA_SIGNING_KEY_PASSWORD`: the contents of `.signing/password`.
-
-Never add either value to the repository. A different key cannot update an existing installation. Dev APK version codes increase with workflow runs; set each stable release's version code above the highest dev build before publishing it. In-app release checks require this repository to be public.
 
 ### Project layout
 
@@ -139,7 +124,7 @@ unzip -q .build/inspect/assets/engine.zip -d .build/inspect/engine
 
 ## Report an issue
 
-Open **Developer tools → Copy device information**. Include that text, what you expected, what happened and the shortest steps that reproduce it. For background issues, mention whether the screen was locked and whether the app was reopened. Include only relevant, redacted lines from **Developer tools → Logs**. Keep passwords, API keys, chat content and recovery archives private.
+Include your device model, Android version, Pastina version, what you expected, what happened and the shortest steps that reproduce it. For background issues, mention whether the screen was locked and whether the app was reopened. Include only relevant, redacted log lines. Keep passwords, API keys, chat content and recovery archives private.
 
 ## License and credits
 
